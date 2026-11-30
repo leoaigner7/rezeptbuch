@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f0457a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rezepte">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Koch- &amp; Backbuch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhlich, modern, liebevoll – wie ein Lieblings-Kochbuch aus einem kleinen Designstudio
+   IDEA: zwei bunte Bücher – Backbuch in Himbeer, Kochbuch in Tomate – die Farbe wechselt mit dem Buch
+   PICTURE: große Foto-Karten mit runden Ecken, wellige Kopfzeile mit Streuseln, Buch-Register als dicke Pillen
+   COLOUR+TYPE: Himbeer #f0457a / Tomate #ff6a3d, Sonnengelb #ffc93c, Minze #2bb58c; Fredoka für Titel, Nunito für Text
+   LAYOUT: farbiges Kopfband mit Welle, Kartenraster; Rezept: großes Foto + Titel, Zutatenkarte + nummerierte Schritte */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17121a);--ink:light-dark(#2a1830,#f7eef5);--soft:light-dark(#786579,#bfaebd);
+--card:light-dark(#ffffff,#221a25);--line:light-dark(#f1e6ee,#352a37);
+--sun:#ffc93c;--mint:#2bb58c;
+--acc:#f0457a;--acc2:light-dark(#ffe3ec,#3a1a28);--acc3:light-dark(#fff4f7,#241820)}
+body[data-buch=kochen]{--acc:#ff6a3d;--acc2:light-dark(#ffe6db,#3a2016);--acc3:light-dark(#fff6f1,#241a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+h1,h2,h3,h4{font-family:Fredoka,"Nunito",system-ui,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto}
+/* Kopf */
+header{position:relative;background:var(--acc);color:#fff;padding:clamp(22px,4vw,48px) max(5vw,16px) 0;transition:background .35s;overflow:hidden}
+header::after{content:"";display:block;height:46px;margin:0 calc(-1*max(5vw,16px));background:var(--bg);
+ -webkit-mask:radial-gradient(28px 22px at 50% 0,#0000 98%,#000) 0 0/56px 46px repeat-x;mask:radial-gradient(28px 22px at 50% 0,#0000 98%,#000) 0 0/56px 46px repeat-x;margin-top:28px}
+.spr{position:absolute;inset:0;pointer-events:none}
+.top{position:relative;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:16px;align-items:center;cursor:pointer;border:0;background:none;padding:0;text-align:left;color:#fff}
+.logo{width:64px;height:64px;flex:none;border-radius:22px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 0 rgba(0,0,0,.12);transform:rotate(-6deg)}
+.logo svg{width:44px}
+.brand h1{font-size:clamp(30px,5.5vw,50px)}
+.ded{font-weight:800;opacity:.92;font-size:16px;margin-top:2px}
+.sw{position:relative;flex:0 1 340px}
+.sw svg{position:absolute;left:16px;top:50%;translate:0 -50%;width:20px;color:var(--soft)}
+.search{width:100%;height:52px;border-radius:99px;border:0;background:#fff;color:#2a1830;padding:0 20px 0 46px;font-size:16px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,20px);margin-top:28px}
+.tab{border:0;cursor:pointer;text-align:left;border-radius:28px;padding:14px 18px;display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.18);color:#fff;transition:transform .2s,background .2s,box-shadow .2s}
+.tab:hover{transform:translateY(-2px)}
+.tab[aria-selected=true]{background:#fff;color:#2a1830;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.tab .ic{flex:none;width:clamp(52px,8vw,72px);height:clamp(52px,8vw,72px);border-radius:20px;background:#fff;display:grid;place-items:center}
+.tab[aria-selected=true] .ic{background:var(--acc2)}
+.tab svg{width:78%;height:auto}
+.tab b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(22px,3.4vw,30px);line-height:1.1}
+.tab small{font-size:14px;font-weight:700;opacity:.85}
+/* Inhalt */
+main{padding:clamp(8px,2vw,20px) max(5vw,16px) 56px;min-height:50vh}
+.lh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 0 22px}
+.lh h2{font-size:clamp(28px,4vw,38px)}
+.lh span{color:var(--soft);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:clamp(16px,2.4vw,28px)}
+.rc{position:relative;border:0;background:var(--card);border-radius:28px;padding:10px 10px 18px;cursor:pointer;text-align:left;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(60,20,50,.35);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+.rc:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 1px 0 var(--line),0 22px 36px -18px rgba(60,20,50,.45)}
+.rc .art{border-radius:20px;aspect-ratio:4/3;background:var(--acc2);display:grid;place-items:center;overflow:hidden}
+.rc .art svg{width:64%;height:auto}
+.rc .txt{padding:14px 8px 0}
+.rc h3{font-size:22px}
+.rc p{margin:6px 0 0;color:var(--soft);font-size:15px;line-height:1.5}
+.heart{position:absolute;top:20px;right:20px;width:38px;height:38px;border-radius:50%;background:#fff;color:#f0457a;display:grid;place-items:center;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pill{font-size:13px;font-weight:800;padding:4px 11px;border-radius:99px;background:var(--acc2);color:var(--ink);white-space:nowrap}
+.pill:nth-child(3n+2){background:light-dark(#fff1c7,#3a3014)}
+.pill:nth-child(3n){background:light-dark(#d9f5ea,#143329)}
+.empty{border-radius:28px;background:var(--acc3);padding:56px 24px;text-align:center;color:var(--soft)}
+.empty h3{color:var(--ink);font-size:28px;margin-bottom:8px}
+/* Rezept */
+.back{border:0;background:var(--acc2);border-radius:99px;cursor:pointer;font-weight:800;padding:0 18px;min-height:44px;margin-bottom:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-bottom:40px}
+.hero h2{font-size:clamp(34px,5vw,52px)}
+.hero .art{border-radius:32px;aspect-ratio:4/3;background:var(--acc2);display:grid;place-items:center;overflow:hidden;box-shadow:0 24px 40px -24px rgba(60,20,50,.5);transform:rotate(1.2deg)}
+.hero .art svg{width:62%;height:auto}
+.lead{color:var(--soft);margin:12px 0 0;max-width:58ch;font-size:18px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.seg{display:inline-flex;background:var(--acc3);border:2px solid var(--line);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;border-radius:99px;cursor:pointer;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.fav{border:0;background:var(--acc3);border:2px solid var(--line);border-radius:99px;min-height:46px;padding:0 18px;cursor:pointer;font-weight:800}
+.fav[aria-pressed=true]{background:#f0457a;border-color:#f0457a;color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.ing{background:var(--acc3);border-radius:28px;padding:24px 22px 12px;position:sticky;top:16px}
+.ing h3,.steps h3{font-size:28px;margin-bottom:6px}
+.ing h4{margin:18px 0 4px;font-size:15px;color:var(--acc)}
+.ing ul{list-style:none;margin:0;padding:0}
+.ing label{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:2px dotted var(--line);cursor:pointer}
+.ing input{width:20px;height:20px;accent-color:var(--mint);flex:none;transform:translateY(4px)}
+.ing .q{font-weight:800;white-space:nowrap;min-width:4.6em;display:inline-block}
+.ing input:checked~span{text-decoration:line-through;opacity:.45}
+.hint{font-size:13px;color:var(--soft);margin:12px 0}
+.sec{font-family:Fredoka,sans-serif;font-weight:600;font-size:21px;color:var(--acc);margin:26px 0 4px}
+ol.st{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.st li{counter-increment:s;display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;padding:14px 0;cursor:pointer}
+ol.st li::before{content:counter(s);width:40px;height:40px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font:600 20px Fredoka,sans-serif;transition:background .2s}
+ol.st li.done{opacity:.45}ol.st li.done::before{content:"✓";background:var(--mint)}
+ol.st p{margin:6px 0 0;max-width:62ch}
+.tm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tm span{background:light-dark(#fff1c7,#3a3014);font-size:13px;font-weight:800;padding:4px 10px;border-radius:10px;white-space:nowrap}
+.uses{font-size:14px;color:var(--soft);margin-top:6px}
+.tip{margin-top:28px;background:light-dark(#d9f5ea,#143329);border-radius:22px;padding:18px 22px}
+.tip b{color:var(--mint)}
+.orig img{display:block;width:100%;max-width:620px;border-radius:18px;margin-top:10px;transform:rotate(-1deg);box-shadow:0 12px 28px -14px rgba(60,20,50,.45)}
+.art{overflow:hidden}.art img.foto{width:100%;height:100%;object-fit:cover;display:block}
+footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.ing{position:static}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;transform:none}.tab{padding:10px 12px;gap:10px}.tab small{display:none}.tab b{font-size:19px}.tab .ic{width:42px;height:42px;border-radius:14px}.seg button{padding:0 11px}.controls>span{display:none}.sw{flex:1 1 100%}.logo{width:52px;height:52px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-buch="backen">
+<header>
+  <svg class="spr" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 300"><g fill="#fff" opacity=".22"><rect x="70" y="40" width="22" height="8" rx="4" transform="rotate(30 80 44)"/><rect x="420" y="30" width="22" height="8" rx="4" transform="rotate(-25 430 34)"/><rect x="880" y="60" width="22" height="8" rx="4" transform="rotate(60 890 64)"/><rect x="640" y="150" width="22" height="8" rx="4" transform="rotate(15 650 154)"/><rect x="250" y="200" width="22" height="8" rx="4" transform="rotate(-40 260 204)"/><circle cx="560" cy="60" r="6"/><circle cx="960" cy="200" r="7"/><circle cx="30" cy="230" r="5"/><circle cx="760" cy="250" r="5"/></g><g fill="#ffc93c" opacity=".7"><circle cx="330" cy="70" r="5"/><circle cx="820" cy="130" r="5"/><rect x="150" y="140" width="18" height="7" rx="3.5" transform="rotate(50 160 144)"/></g></svg>
+  <div class="wrap">
+    <div class="top">
+      <button class="brand" id="home" aria-label="Zur Startseite">
+        <span class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="34" rx="6" fill="#f0457a"/><rect x="8" y="8" width="8" height="34" rx="3" fill="#c22a5a"/><path d="M24 30s-6-3.6-6-7.4a3.4 3.4 0 0 1 6-2.2 3.4 3.4 0 0 1 6 2.2C30 26.4 24 30 24 30z" fill="#fff"/></svg></span>
+        <span><h1>Koch- &amp; Backbuch</h1><div class="ded">für dich – von Leo ♥</div></span>
+      </button>
+      <label class="sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="search" id="q" type="search" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte durchsuchen"></label>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-backen" data-b="backen">
+        <span class="ic"><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M16 46h68l-6 24H22z" fill="#f0457a"/><path d="M18 46c0-14 14-24 32-24s32 10 32 24z" fill="#ffd1df"/><path d="M30 34c4 4 10 4 14 0M54 32c4 4 10 4 14 0" stroke="#f0457a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="18" r="7" fill="#e0234f"/></svg></span>
+        <span><b>Backbuch</b><small id="n-backen"></small></span>
+      </button>
+      <button class="tab" role="tab" id="t-kochen" data-b="kochen">
+        <span class="ic"><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M14 38h72v6c0 16-14 26-36 26S14 60 14 44z" fill="#ff6a3d"/><path d="M14 38h72v5H14z" fill="#ff9a76"/><rect x="5" y="40" width="11" height="6" rx="3" fill="#2a1830"/><rect x="84" y="40" width="11" height="6" rx="3" fill="#2a1830"/><path d="M36 30c-4-6 4-8 0-15M50 30c-4-6 4-8 0-15M64 30c-4-6 4-8 0-15" stroke="#2bb58c" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg></span>
+        <span><b>Kochbuch</b><small id="n-kochen"></small></span>
+      </button>
+    </div>
+  </div>
+</header>
+<main><div class="wrap" id="view"></div></main>
+<footer>Mit Liebe gesammelt · Zutaten und Schritte zum Abhaken antippen</footer>
+<script>
+{
+/* ---------- Bilder ---------- */
+const ART={
+zimt:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="140" rx="78" ry="10" fill="#3b1530" opacity=".14"/><ellipse cx="100" cy="96" rx="82" ry="40" fill="#b5652b"/><ellipse cx="100" cy="88" rx="82" ry="40" fill="#e09a52"/><path d="M100 88m-6 0a6 5 0 1 1 12 0a14 11 0 1 1-28 0a22 18 0 1 1 44 0a30 25 0 1 1-60 0a38 31 0 1 1 76 0a46 36 0 1 1-92 0" fill="none" stroke="#8a4318" stroke-width="7" stroke-linecap="round"/><path d="M40 70c14-14 40-20 64-18s44 10 56 22c-10 6-22 2-30 8-10-8-24-4-34 2-12-8-26-2-34 4-8-8-16-12-22-18z" fill="#fff8f2" opacity=".95"/><path d="M64 60c10-4 22-5 34-4" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/></svg>`,
+topf:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="140" rx="74" ry="10" fill="#3b1530" opacity=".14"/><path d="M32 70h136v12c0 34-28 52-68 52S32 116 32 82z" fill="#d9381e"/><path d="M32 70h136v8H32z" fill="#ff7a5c"/><rect x="16" y="74" width="20" height="8" rx="4" fill="#3b1530"/><rect x="164" y="74" width="20" height="8" rx="4" fill="#3b1530"/></svg>`,
+muffin:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="142" rx="64" ry="9" fill="#3b1530" opacity=".14"/><path d="M52 84h96l-12 54H64z" fill="#d9381e"/><path d="M66 84l4 54M84 84l2 54M100 84v54M116 84l-2 54M134 84l-4 54" stroke="#9e2412" stroke-width="3"/><path d="M44 88c-6-30 22-50 56-50s62 20 56 50z" fill="#5a2a1a"/><path d="M50 74c10-16 30-26 50-26s40 10 50 26c-8 6-16 0-24 6-8-6-18-2-26 2-8-6-18-4-26 0-8-6-16-4-24-8z" fill="#3a1a12"/><circle cx="100" cy="34" r="10" fill="#b5121b"/><path d="M100 24c4-8 10-12 16-12" stroke="#4a6b2a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="96" cy="31" r="3" fill="#fff" opacity=".6"/></svg>`,
+kasten:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="138" rx="84" ry="10" fill="#3b1530" opacity=".14"/><path d="M22 74c0-18 34-30 78-30s78 12 78 30v54H22z" fill="#5a2a1a"/><path d="M22 74c0-18 34-30 78-30s78 12 78 30c-20 8-50 10-78 10s-58-2-78-10z" fill="#7a3a22"/><path d="M40 64c18-8 40-10 60-10s44 2 60 10" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 9" opacity=".9"/><g fill="#2a120c"><circle cx="50" cy="100" r="3"/><circle cx="80" cy="112" r="3"/><circle cx="120" cy="98" r="3"/><circle cx="150" cy="114" r="3"/><circle cx="100" cy="120" r="3"/></g></svg>`,
+boden:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="132" rx="86" ry="14" fill="#3b1530" opacity=".14"/><ellipse cx="100" cy="112" rx="84" ry="24" fill="#c98a3f"/><ellipse cx="100" cy="102" rx="84" ry="24" fill="#f0c27a"/><ellipse cx="100" cy="100" rx="66" ry="16" fill="#e5ad5e"/><g fill="#d9381e"><circle cx="76" cy="96" r="7"/><circle cx="100" cy="92" r="7"/><circle cx="124" cy="97" r="7"/><circle cx="90" cy="106" r="7"/><circle cx="112" cy="107" r="7"/></g></svg>`,
+kaese:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="138" rx="80" ry="12" fill="#3b1530" opacity=".14"/><path d="M24 70v52c0 9 34 16 76 16s76-7 76-16V70z" fill="#f3d88a"/><path d="M24 116c0 9 34 16 76 16s76-7 76-16v6c0 9-34 16-76 16s-76-7-76-16z" fill="#c98a3f"/><ellipse cx="100" cy="70" rx="76" ry="18" fill="#e0a64e"/><ellipse cx="100" cy="68" rx="66" ry="13" fill="#eab968"/><path d="M100 70l66 6v46l-66-6z" fill="#fff6d6" opacity=".5"/></svg>`,
+blech:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="136" rx="88" ry="10" fill="#3b1530" opacity=".14"/><path d="M14 70l40-26h132l-40 26z" fill="#5a2a1a"/><path d="M14 70h132v50H14z" fill="#3a1a12"/><path d="M146 70l40-26v50l-40 26z" fill="#2a120c"/><path d="M14 70h132v8H14z" fill="#6e3622"/><g fill="#b5121b"><circle cx="50" cy="58" r="6"/><circle cx="84" cy="52" r="6"/><circle cx="118" cy="56" r="6"/><circle cx="150" cy="50" r="6"/><circle cx="68" cy="64" r="6"/><circle cx="104" cy="64" r="6"/><circle cx="136" cy="62" r="6"/></g><g fill="#fff" opacity=".55"><circle cx="48" cy="56" r="2"/><circle cx="82" cy="50" r="2"/><circle cx="116" cy="54" r="2"/></g></svg>`,
+torte:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="140" rx="82" ry="12" fill="#3b1530" opacity=".14"/><path d="M22 64v60c0 9 35 16 78 16s78-7 78-16V64z" fill="#fff8f2"/><path d="M22 118c0 9 35 16 78 16s78-7 78-16v6c0 9-35 16-78 16s-78-7-78-16z" fill="#e0a64e"/><g fill="#f3e2c8"><circle cx="50" cy="96" r="9"/><circle cx="82" cy="102" r="9"/><circle cx="118" cy="102" r="9"/><circle cx="150" cy="96" r="9"/></g><ellipse cx="100" cy="64" rx="78" ry="18" fill="#a3122a"/><g fill="#5b1a6e"><circle cx="62" cy="62" r="5"/><circle cx="96" cy="56" r="5"/><circle cx="132" cy="64" r="5"/></g><g fill="#e8384f"><circle cx="78" cy="68" r="5"/><circle cx="114" cy="70" r="5"/><circle cx="148" cy="60" r="5"/><circle cx="50" cy="66" r="4"/></g><path d="M40 72c4 8 2 14 4 18M150 74c2 6 0 10 2 14" stroke="#a3122a" stroke-width="4" stroke-linecap="round"/></svg>`,
+auflauf:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="140" rx="88" ry="10" fill="#3b1530" opacity=".14"/><rect x="14" y="56" width="172" height="78" rx="18" fill="#cfe3ea" opacity=".7"/><rect x="22" y="56" width="156" height="66" rx="14" fill="#e2552c"/><g fill="#fff3d6"><ellipse cx="52" cy="76" rx="18" ry="10"/><ellipse cx="98" cy="72" rx="20" ry="10"/><ellipse cx="146" cy="78" rx="18" ry="10"/><ellipse cx="72" cy="102" rx="20" ry="10"/><ellipse cx="124" cy="104" rx="20" ry="10"/></g><g fill="#a5481c" opacity=".7"><circle cx="58" cy="74" r="3"/><circle cx="104" cy="70" r="4"/><circle cx="140" cy="80" r="3"/><circle cx="78" cy="104" r="3"/><circle cx="118" cy="102" r="4"/></g><g fill="#f2c25a"><path d="M30 92c4-8 14-8 18 0-4 6-14 6-18 0z"/><path d="M160 96c4-8 14-8 18 0-4 6-14 6-18 0z"/><path d="M90 88c4-8 14-8 18 0-4 6-14 6-18 0z"/></g></svg>`,
+pasta:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="138" rx="84" ry="12" fill="#3b1530" opacity=".14"/><ellipse cx="100" cy="104" rx="84" ry="30" fill="#ffffff"/><ellipse cx="100" cy="100" rx="66" ry="20" fill="#f1ede6"/><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M50 98c14-14 30 10 46-4s30 10 50-2" stroke="#f2c25a"/><path d="M56 108c16-10 30 8 48-4s28 8 42-2" stroke="#e8b04a"/><path d="M62 90c12-8 26 8 40-2s26 6 36 0" stroke="#f6cf6e"/></g><g fill="#3f7a35"><path d="M94 82c6-10 16-10 20-4-6 6-14 8-20 4z"/></g></svg>`,
+pastarot:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="138" rx="84" ry="12" fill="#3b1530" opacity=".14"/><ellipse cx="100" cy="104" rx="84" ry="30" fill="#ffffff"/><ellipse cx="100" cy="100" rx="66" ry="20" fill="#f1ede6"/><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M50 98c14-14 30 10 46-4s30 10 50-2" stroke="#e2552c"/><path d="M56 108c16-10 30 8 48-4s28 8 42-2" stroke="#d9481f"/><path d="M62 90c12-8 26 8 40-2s26 6 36 0" stroke="#ef6a3a"/></g><path d="M92 82c6-10 16-10 20-4-6 6-14 8-20 4z" fill="#3f7a35"/><g fill="#fff6d6"><circle cx="76" cy="94" r="3"/><circle cx="120" cy="100" r="3"/><circle cx="100" cy="106" r="2.5"/></g></svg>`,
+kuchen:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="140" rx="76" ry="10" fill="#3b1530" opacity=".14"/><path d="M30 80h140v46c0 8-30 12-70 12s-70-4-70-12z" fill="#e09a52"/><ellipse cx="100" cy="80" rx="70" ry="16" fill="#f6e9ef"/><circle cx="100" cy="64" r="10" fill="#d9381e"/></svg>`
+};
+
+/* ---------- Rezepte ---------- */
+const R=[
+{id:"zimtschnecken",foto:"fotos/zimtschnecken.jpg",buch:"backen",titel:"Zimtschnecken mit Frischkäse-Frosting",
+ kurz:"Fluffige Hefeschnecken mit brauner Zimtbutter, warm bestrichen.",
+ art:"zimt",tags:["Thermomix","Hefeteig","ca. 3 Std."],
+ gruppen:[
+  {n:"Teig",z:[[100,"g","Wasser"],[70,"g","Zucker"],[20,"g","frische Hefe"],[200,"g","Milch"],[700,"g","Weizenmehl, Type 550"],[.5,"TL","Salz"],[2,"","Eier (M)"],[70,"g","neutrales Öl"]]},
+  {n:"Füllung",z:[[120,"g","weiche Butter"],[190,"g","brauner Zucker"],[3,"TL","Zimtpulver"]]},
+  {n:"Frosting",z:[[60,"g","weiche Butter"],[120,"g","Doppelrahmfrischkäse"],[100,"g","Puderzucker, gesiebt"],[1,"TL","Vanillezucker"]]}
+ ],
+ schritte:[
+  {s:"Teig",t:"Wasser, Zucker und Hefe in den Mixtopf geben und erwärmen.",tm:["3 Min.","37 °C","Stufe 2"],u:[[100,"g","Wasser"],[70,"g","Zucker"],[20,"g","Hefe"]]},
+  {t:"Milch und einen Teil des Mehls hinzufügen, mischen und danach 5 Minuten ruhen lassen.",tm:["2 Min.","37 °C","Stufe 2"],u:[[200,"g","Milch"],[200,"g","Mehl"]]},
+  {t:"Restliches Mehl, Salz, Eier und Öl zugeben und kneten.",tm:["5 Min.","Teigstufe"],u:[[500,"g","Mehl"],[.5,"TL","Salz"],[2,"","Eier"],[70,"g","Öl"]]},
+  {t:"Den Teig in eine Schüssel umfüllen und abgedeckt 2 Stunden gehen lassen.",tm:["2 Std. gehen lassen"]},
+  {s:"Füllung",t:"Butter in den Mixtopf geben und schmelzen.",tm:["4 Min.","70 °C","Stufe 3"],u:[[120,"g","Butter"]]},
+  {t:"Braunen Zucker und Zimt hinzufügen, mischen und umfüllen.",tm:["20 Sek.","Stufe 3"],u:[[190,"g","brauner Zucker"],[3,"TL","Zimt"]]},
+  {s:"Formen & Backen",t:"Den Teig auf einer bemehlten Arbeitsfläche zu einem Rechteck von ca. 40 × 50 cm ausrollen und mit der Zimtfüllung bestreichen."},
+  {t:"Den Teig aufrollen und in 3–4 cm breite Stücke schneiden. Mit der Schnittfläche nach unten in eine gebutterte Auflaufform setzen und abgedeckt nochmal 20 Minuten gehen lassen.",tm:["20 Min. gehen lassen"]},
+  {t:"In der Zwischenzeit den Backofen auf 180 °C Umluft vorheizen. Die Zimtschnecken 15–20 Minuten goldbraun backen.",tm:["180 °C Umluft","15–20 Min."]},
+  {s:"Frosting",t:"Butter, Frischkäse, Puderzucker und Vanillezucker in den Mixtopf geben und mischen.",tm:["1 Min.","Stufe 4"],u:[[60,"g","Butter"],[120,"g","Frischkäse"],[100,"g","Puderzucker"],[1,"TL","Vanillezucker"]]},
+  {t:"Die Zimtschnecken direkt nach dem Backen mit dem Frosting bestreichen und am besten lauwarm genießen."}
+ ],
+ tipp:"Das Frosting kommt auf die noch heißen Schnecken – so schmilzt es leicht und zieht in die Rillen."},
+{id:"rotweinkuchen",buch:"backen",titel:"Rotweinkuchen",
+ kurz:"Saftiger Rührkuchen mit Rotwein, Zimt, Kakao und Schokostreuseln – aus der Kastenform.",
+ art:"kasten",tags:["Kastenform","Rührkuchen","ca. 1½ Std."],orig:["orig/rotwein.jpg"],
+ gruppen:[{n:"Teig",z:[[200,"g","Rama (Margarine)"],[200,"g","Zucker"],[4,"","Eier"],[1,"Päck.","Vanillezucker"],[250,"g","Mehl"],[1,"Päck.","Backpulver"],[1,"TL","Zimt"],[1,"TL","Kakao"],[100,"g","Schokostreusel"],[125,"ml","Rotwein (⅛ l)"]]},
+  {n:"Zum Bestreuen",z:[[null,"","Puderzucker"]]}],
+ schritte:[
+  {t:"Backofen auf 180 °C vorheizen und eine Kastenform einfetten.",tm:["180 °C"]},
+  {t:"Alle Zutaten miteinander verrühren und den Teig in die Kastenform füllen."},
+  {t:"Bei 180 °C ca. 70 Minuten backen.",tm:["180 °C","ca. 70 Min."]},
+  {t:"Abkühlen lassen und mit Puderzucker bestreuen."}
+ ],
+ tipp:"Stäbchenprobe machen: Bleibt kein Teig mehr am Holzstäbchen kleben, ist der Kuchen fertig."},
+{id:"joghurt-kuchenboden",buch:"backen",titel:"Joghurt-Kuchenboden",
+ kurz:"Einfacher Boden, gemessen mit dem Joghurtbecher – perfekt als Basis für Obstkuchen.",
+ art:"boden",tags:["Becher-Rezept","Obstkuchen-Basis","20–30 Min. Backzeit"],orig:["orig/joghurt.jpg"],
+ gruppen:[{n:"Teig",z:[[1,"Becher","Joghurt ohne Geschmack"],[2,"Becher","Zucker"],[1,"Becher","Öl"],[3,"Becher","Mehl"],[3,"","Eier"],[1,"Päck.","Vanillezucker"],[1,"Päck.","Backpulver"]]}],
+ schritte:[
+  {t:"Backofen auf 200 °C vorheizen und die Form einfetten.",tm:["200 °C"]},
+  {t:"Den Joghurt in eine Schüssel geben – der leere Becher ist ab jetzt der Messbecher für Zucker, Öl und Mehl."},
+  {t:"Eier, Zucker und Vanillezucker schaumig rühren, dann Joghurt und Öl unterrühren."},
+  {t:"Mehl mit Backpulver mischen und kurz unterrühren, bis ein glatter Teig entsteht."},
+  {t:"Teig in die Form füllen und je nach Form ca. 20–30 Minuten backen.",tm:["200 °C","20–30 Min."]}
+ ],
+ tipp:"Im Original stehen nur die Zutaten, Temperatur und Backzeit – die Arbeitsschritte sind ergänzt."},
+{id:"kaesekuchen",foto:"fotos/kaesekuchen.jpg",buch:"backen",titel:"Der beste Käsekuchen der Welt",
+ kurz:"Knuspriger Mürbeteigboden mit cremiger Vanille-Quarkmasse – der Klassiker.",
+ art:"kaese",tags:["26er Springform","12 Stück","30 Min. + 1 Std. Backzeit"],
+ gruppen:[
+  {n:"Knetteig",z:[[200,"g","Mehl"],[75,"g","Zucker"],[75,"g","weiche Margarine"],[1,"","Ei (M)"],[.5,"Pck.","Backpulver"],[null,"","Fett für die Form"],[null,"","etwas Mehl für die Arbeitsfläche"]]},
+  {n:"Füllung",z:[[225,"g","Zucker"],[125,"g","weiche Margarine"],[1,"Pck.","Vanillezucker"],[1,"Pck.","Vanillepuddingpulver"],[3,"","Eier (M)"],[500,"g","Quark"],[200,"g","saure Sahne"],[200,"g","süße Sahne"]]}
+ ],
+ schritte:[
+  {s:"Teig",t:"Alle Zutaten für den Knetteig in eine Schüssel geben und zügig mit den Händen oder den Knethaken zu einem glatten Teig verkneten. Nicht zu lange kneten, dann bleibt er mürbe und knusprig. Beiseitestellen."},
+  {s:"Füllung",t:"Margarine, Zucker, Vanillezucker, Puddingpulver und Eier glatt rühren. Danach Quark und saure Sahne untermischen."},
+  {t:"Süße Sahne steif schlagen und unter die Quarkmasse heben, bis alles hell und cremig ist."},
+  {s:"Backen",t:"Backofen vorheizen und die Springform einfetten.",tm:["180 °C Ober-/Unterhitze"]},
+  {t:"Teig auf der bemehlten Arbeitsfläche rund ausrollen (ca. 29 cm Ø), die Form damit auslegen und einen Rand von 2–3 cm hochziehen."},
+  {t:"Füllung einfüllen, glatt streichen und auf der zweiten Schiene von unten backen.",tm:["180 °C","ca. 1 Std."]},
+  {t:"Ofen ausschalten, Tür öffnen und den Kuchen darin ca. 30 Minuten ruhen lassen. Dann herausnehmen und in der Form komplett auskühlen lassen.",tm:["30 Min. im Ofen ruhen"]}
+ ],
+ tipp:"Erst aus der Form lösen, wenn er ganz kalt ist – noch besser nach einer zusätzlichen Stunde im Kühlschrank, sonst bricht er. Abgedeckt im Kühlschrank hält er 3–4 Tage. Für mehr Frische etwas Zitronenabrieb in die Quarkmasse; als Topping passen Puderzucker, Erdbeeren oder Blaubeeren."},
+{id:"schoko-kirsch-kuchen",foto:"fotos/schoko-kirsch.jpg",buch:"backen",titel:"Saftiger Schoko-Kirsch-Kuchen vom Blech",
+ kurz:"Fast brownieartiger Schokoteig mit geschmolzener Schokolade und vielen Kirschen.",
+ art:"blech",tags:["Blech 30 × 40 cm","15 Min. + 20–25 Min. Backzeit"],
+ gruppen:[
+  {n:"Teig",z:[[230,"g","weiche Butter"],[160,"g","Zucker"],[5,"","Eier (M), zimmerwarm"],[400,"g","Weizenmehl"],[40,"g","Backkakao, ungesüßt"],[15,"g","Backpulver"],[150,"g","Schokolade (Zartbitter oder Vollmilch)"],[170,"ml","Milch oder Kirschsaft"]]},
+  {n:"Belag",z:[[500,"g","Kirschen, frisch oder Schattenmorellen aus dem Glas"],[null,"","Puderzucker nach Belieben"]]}
+ ],
+ schritte:[
+  {s:"Vorbereiten",t:"Glaskirschen gründlich abtropfen lassen, frische Kirschen waschen und entkernen. Schokolade hacken, im Wasserbad oder bei niedriger Stufe in der Mikrowelle schmelzen und beiseitestellen."},
+  {t:"Backofen vorheizen und das Blech mit Backpapier auslegen (oder einfetten und mit Mehl bestäuben).",tm:["180 °C Ober-/Unterhitze"]},
+  {s:"Teig",t:"Butter und Zucker einige Minuten schaumig schlagen, dann die Eier einzeln unterrühren."},
+  {t:"Mehl, Kakao und Backpulver mischen und abwechselnd mit der geschmolzenen Schokolade und der Milch kurz unterrühren. Der Teig soll schwer vom Löffel reißen – ist er zu fest, noch etwas Flüssigkeit dazugeben."},
+  {s:"Backen",t:"Etwa zwei Drittel der Kirschen vorsichtig unterheben, den Teig auf dem Blech glatt streichen und die übrigen Kirschen obendrauf leicht eindrücken."},
+  {t:"Backen und eine Stäbchenprobe machen – innen darf er noch leicht feucht sein.",tm:["180 °C","20–25 Min."]},
+  {t:"Abkühlen lassen und nach Belieben mit Puderzucker bestäuben."}
+ ],
+ tipp:"Für eine Springform einfach die halbe Menge nehmen (Mengen-Regler auf ½×). 100 g Mehl durch gemahlene Mandeln oder Nüsse ersetzen macht ihn noch saftiger. Gut verpackt und kühl hält er 2–3 Tage und lässt sich auch einfrieren."},
+{id:"windbeuteltorte",foto:"fotos/windbeutel.jpg",buch:"backen",titel:"Windbeuteltorte mit Beeren",
+ kurz:"Kühlschranktorte mit TK-Windbeuteln, Schmand-Sahne-Creme und rotem Beerenguss.",
+ art:"torte",tags:["25er Springform + Tortenring","12 Stücke","3–5 Std. kühlen"],
+ gruppen:[
+  {n:"Biskuitboden (oder fertig gekauft)",z:[[2,"","Eier (M), zimmerwarm"],[100,"g","Zucker"],[100,"g","Mehl Type 405, gesiebt"],[.5,"TL","Butter für den Rand"]]},
+  {n:"Torte",z:[[250,"g","TK-Windbeutel"],[500,"g","Schlagsahne"],[500,"g","Schmand (oder Crème fraîche)"],[80,"g","Gelierzucker 1:1"],[2,"Päck.","Vanillezucker"],[500,"g","Beeren (TK oder aus dem Glas)"],[1,"Päck.","roter Tortenguss"]]}
+ ],
+ schritte:[
+  {s:"Boden (wenn selbst gebacken)",t:"Backofen vorheizen, Springform mit Backpapier auslegen und den Rand leicht buttern.",tm:["180 °C Ober-/Unterhitze","160 °C Umluft"]},
+  {t:"Eier und Zucker auf höchster Stufe mindestens 5 Minuten schlagen, bis sich die Masse fast verdoppelt hat.",tm:["5 Min. schlagen"]},
+  {t:"Mehl darübersieben und vorsichtig unterheben, damit die Masse luftig bleibt."},
+  {t:"Teig glatt streichen und auf der zweiten Schiene von unten backen, Stäbchenprobe machen.",tm:["ca. 20 Min."]},
+  {t:"Boden ganz auskühlen lassen und mit der glatten Seite nach oben auf die Tortenplatte stürzen."},
+  {s:"Torte",t:"Schmand mit Vanillezucker und Gelierzucker nur kurz verrühren – zu langes Rühren macht ihn flüssig."},
+  {t:"Sahne steif schlagen und mit einem Löffel unter die Schmandmasse heben."},
+  {t:"Tortenring um den Boden stellen, eine dünne Schicht Creme (ca. 3 mm) aufstreichen und die gefrorenen Windbeutel darauf verteilen."},
+  {t:"Restliche Creme bis zum Ringrand über die Windbeutel streichen und glätten."},
+  {t:"Beeren darauf verteilen: TK-Beeren gefroren, Glasbeeren gut abgetropft, frische gewaschen und trocken getupft."},
+  {t:"Tortenguss nach Packungsanleitung zubereiten und über die Beeren geben – wenn etwas an der Creme runterläuft, ist das okay."},
+  {t:"Mindestens 3–5 Stunden oder über Nacht kalt stellen, damit alles fest wird.",tm:["3–5 Std. oder über Nacht"]}
+ ],
+ tipp:"Lässt sich prima am Vortag machen. Statt Beeren gehen auch Kirschen. Für einen höheren Boden: 3 Eier, 150 g Zucker, 150 g Mehl."},
+{id:"paprika-puten-reis",foto:"fotos/puten-reis.jpg",buch:"kochen",titel:"Paprika-Puten-Reis",
+ kurz:"Alles aus einem Topf: angebratene Pute mit Zwiebel, Paprika, Tomaten und Reis – ohne Knoblauch.",
+ art:"topf",tags:["One Pot","ohne Knoblauch"],
+ gruppen:[{n:"Zutaten",z:[[null,"","Putenfleisch"],[null,"","Öl zum Anbraten"],[null,"","Salz, Pfeffer, Paprikapulver"],[null,"","Zwiebel"],[null,"","Paprika"],[null,"","gestückelte Tomaten"],[null,"","Brühe"],[null,"","Reis"]]}],
+ schritte:[
+  {t:"Das Fleisch anbraten und mit Salz, Pfeffer und Paprikapulver würzen."},
+  {t:"Zwiebel und Paprika dazugeben und mit anbraten."},
+  {t:"Mit den gestückelten Tomaten ablöschen und die Brühe dazugießen."},
+  {t:"Den Reis einrühren und alles aufkochen lassen, bis der Reis gar ist."},
+  {t:"Zum Schluss nach Geschmack nachwürzen – fertig."}
+ ],
+ tipp:"So wird’s bei uns gemacht: Knoblauch lassen wir weg. Die genauen Mengen kommen noch."},
+{id:"tortelloni-auflauf",buch:"kochen",titel:"Tortelloni-Auflauf",foto:"fotos/tortelloni.jpg",
+ kurz:"Käse-Tortelloni ungekocht in Tomaten-Sahne-Soße, mit Mozzarella goldbraun überbacken.",
+ art:"auflauf",tags:["Ofen 180 °C","Tortelloni ungekocht"],
+ gruppen:[
+  {n:"Soße",z:[[1,"","Zwiebel"],[null,"","etwas Öl"],[250,"ml","Schlagsahne"],[500,"g","passierte Tomaten"],[null,"","Chilipulver, Paprikapulver, Salz, Pfeffer"]]},
+  {n:"Auflauf",z:[[800,"g","frische Käse-Tortelloni aus dem Kühlregal (2 Packungen)"],[null,"","Mozzarella"]]}
+ ],
+ schritte:[
+  {s:"Soße",t:"Zwiebel klein schneiden und in etwas Öl anbraten."},
+  {t:"Die Schlagsahne dazugießen."},
+  {t:"Passierte Tomaten einrühren, mit Chili, Paprikapulver, Salz und Pfeffer würzen und kurz köcheln lassen."},
+  {s:"Auflauf",t:"Backofen vorheizen. Die Tortelloni ungekocht in eine Auflaufform geben.",tm:["180 °C"]},
+  {t:"Soße darübergießen und gut verteilen, sodass alle Tortelloni bedeckt sind."},
+  {t:"Mozzarella in Stücke zupfen und darauf verteilen."},
+  {t:"Im Ofen backen, bis der Mozzarella geschmolzen und oben goldbraun ist.",tm:["180 °C","bis goldbraun"]},
+  {t:"Nach dem Backen kurz ziehen lassen – dann servieren."}
+ ],
+ tipp:"Die Tortelloni garen direkt in der Soße – deshalb nicht vorkochen und gut mit Soße bedecken."},
+{id:"tomaten-sahne-pasta",foto:"fotos/tomaten-sahne.jpg",buch:"kochen",titel:"Cremige Tomaten-Sahne-Pasta",
+ kurz:"Schnelle Pfannen-Pasta mit angebratenem Tomatenmark, Sahne, Kräutern und Käse – nach Stefano Zarrella.",
+ art:"pastarot",tags:["1 Portion","schnell","Pfanne"],
+ gruppen:[{n:"Zutaten",z:[[130,"g","Pasta"],[null,"","Olivenöl zum Anbraten"],[4,"EL","Tomatenmark"],[180,"ml","Sahne"],[null,"","italienische Kräuter"],[2,"Hände","Käse (gerieben)"],[null,"","Salz, Pfeffer, Paprika edelsüß"],[null,"","etwas Pastawasser"]]}],
+ schritte:[
+  {t:"Die Pasta kochen und etwas Pastawasser aufheben."},
+  {t:"Olivenöl mit dem Tomatenmark in eine Pfanne geben und anbraten."},
+  {t:"Nudeln in die Pfanne geben und alles mit der Sahne vermischen."},
+  {t:"Kräuter und Käse dazugeben, mit Salz, Pfeffer und Paprika edelsüß abschmecken."},
+  {t:"Zum Schluss etwas Pastawasser einrühren, bis die Soße schön cremig ist."}
+ ],
+ tipp:"Das Pastawasser macht die Soße sämig – lieber schluckweise dazugeben."},
+{id:"bandnudeln-like-chicken",foto:"fotos/bandnudeln.jpg",buch:"kochen",titel:"Bandnudeln mit Like Chicken & Champignons",
+ kurz:"Cremige Champignon-Sahne-Soße mit knusprigem veganem Like Chicken und frischen Kräutern.",
+ art:"pasta",tags:["2 Portionen","Pfanne","vegetarisch"],
+ gruppen:[
+  {n:"Zutaten",z:[[250,"g","Bandnudeln"],[200,"g","Like Chicken"],[250,"g","Champignons (bis 300 g)"],[1,"","kleine Zwiebel"],[null,"","1–2 Knoblauchzehen"],[200,"ml","Sahne"],[100,"ml","Gemüsebrühe (ca.)"],[1,"EL","Butter oder Öl"]]},
+  {n:"Würzen & Kräuter",z:[[null,"","Salz & Pfeffer"],[null,"","etwas Paprikapulver"],[null,"","frische Petersilie"],[null,"","frischer Schnittlauch"]]}
+ ],
+ schritte:[
+  {t:"Bandnudeln nach Packungsanweisung kochen."},
+  {t:"Like Chicken in etwas Öl knusprig anbraten, würzen und kurz aus der Pfanne nehmen."},
+  {t:"Champignons in Scheiben schneiden und in derselben Pfanne mit Butter kräftig anbraten, bis sie Farbe bekommen."},
+  {t:"Zwiebel und Knoblauch dazugeben und kurz mitbraten."},
+  {t:"Mit Sahne und Gemüsebrühe ablöschen, mit Salz, Pfeffer und Paprikapulver würzen und ein paar Minuten cremig einköcheln lassen.",tm:["ein paar Min. köcheln"]},
+  {t:"Bandnudeln und Like Chicken zurück in die Pfanne geben und gut vermengen."},
+  {t:"Zum Schluss reichlich Petersilie und Schnittlauch darüber – fertig."}
+ ]},
+{id:"zucchini-sahne-sosse",buch:"kochen",titel:"Zucchini-Sahne-Soße",
+ kurz:"Hausrezept nach Gefühl: Zucchini angebraten, mit Sahne, Brühe und Scheiblettenkäse cremig gemacht.",
+ art:"pasta",tags:["Hausrezept","nach Gefühl","schnell"],
+ gruppen:[
+  {n:"Zutaten",z:[[500,"g","Nudeln"],[1,"","Zucchini"],[null,"","200–400 ml Sahne, je nach Menge"],[2,"Scheiben","Scheiblettenkäse"],[null,"","ein bisschen Brühe"],[null,"","Öl zum Anbraten"]]},
+  {n:"Würzen",z:[[null,"","Salz & Pfeffer"],[null,"","rotes Gewürz"],[null,"","Knoblauch"]]},
+  {n:"Optional",z:[[null,"","Schinken"]]}
+ ],
+ schritte:[
+  {t:"Nudeln kochen."},
+  {t:"Zucchini klein schneiden und mit Salz, Pfeffer, rotem Gewürz und Knoblauch würzen."},
+  {t:"Im Topf in etwas Öl anbraten."},
+  {t:"Sahne dazugießen – Menge nach Gefühl."},
+  {t:"Ein bisschen Brühe dazu und abschmecken, dann die zwei Scheiben Scheiblettenkäse darin schmelzen lassen."},
+  {t:"Wer mag, noch etwas Schinken dazugeben – fertig. Mit den Nudeln mischen."}
+ ],
+ tipp:"Ein Rezept nach Gefühl – Sahne und Brühe einfach so lange dazugeben, bis es passt."},
+{id:"nudel-schinken-gratin",buch:"kochen",titel:"Nudel-Schinken-Gratin (Knorr Fix)",foto:"fotos/gratin.jpg",
+ kurz:"Ungekochte Nudeln mit Kochschinken in cremiger Soße, mit Käse überbacken – im Ofen oder Air Fryer.",
+ art:"auflauf",tags:["2 Portionen","10 Min. + 30 Min. Backzeit","Knorr Fix"],
+ gruppen:[{n:"Zutaten",z:[[1,"Btl.","Knorr Fix für Nudel-Schinken Gratin"],[125,"g","Nudeln, ungekocht"],[100,"g","Kochschinken, gewürfelt"],[400,"ml","kaltes Wasser"],[100,"ml","Kochsahne oder pflanzliche Kochcreme"],[50,"g","geriebener Käse"]]}],
+ schritte:[
+  {t:"Backofen vorheizen. Die ungekochten Nudeln in eine flache Auflaufform geben und den gewürfelten Schinken darüber verteilen.",tm:["200 °C","175 °C Umluft"]},
+  {t:"Fix in kaltes Wasser und Kochsahne einrühren, unter Rühren aufkochen und 1 Minute kochen lassen.",tm:["1 Min. kochen"]},
+  {t:"Die Soße gleichmäßig über die Nudeln gießen."},
+  {t:"Käse darüberstreuen und goldgelb backen.",tm:["200 °C","ca. 30 Min."]}
+ ],
+ tipp:"Im Air Fryer: erst ohne Käse 15 Min. bei 160 °C backen, dann Käse drüber und weitere 15 Min. goldbraun überbacken. Vegetarisch: Schinken gegen geräucherten Tofu oder Karotten tauschen."},
+{id:"nudelauflauf-vegetarisch",buch:"kochen",titel:"Vegetarischer Nudelauflauf",foto:"fotos/nudelauflauf.jpg",
+ kurz:"Schnell und einfach: Nudeln in Tomaten-Sahne-Soße mit Cherrytomaten, Mozzarella und Basilikum überbacken.",
+ art:"auflauf",tags:["4 Personen","vegetarisch","25 Min. Backzeit"],
+ gruppen:[
+  {n:"Zutaten",z:[[500,"g","Nudeln"],[.75,"Tube","Tomatenmark"],[400,"ml","Kochsahne"],[100,"ml","Olivenöl"],[1,"Handvoll","Cherrytomaten"],[250,"g","Mozzarella"]]},
+  {n:"Würzen & Deko",z:[[null,"","Salz, Pfeffer, Paprika edelsüß, Knoblauchpulver"],[null,"","frischer Basilikum"]]}
+ ],
+ schritte:[
+  {t:"Nudeln nach Packungsangabe kochen und gut abtropfen lassen."},
+  {t:"Für die Soße Sahne, Olivenöl und Tomatenmark cremig verrühren und mit Salz, Pfeffer, Paprika und Knoblauchpulver abschmecken. Tomatenmark und Öl nach Geschmack anpassen."},
+  {t:"Cherrytomaten und Mozzarella klein schneiden."},
+  {t:"Nudeln in eine Auflaufform geben, gründlich mit der Soße vermischen und die Tomaten unterheben."},
+  {t:"Die Hälfte vom Mozzarella untermischen, den Rest darüber verteilen und mit Basilikum belegen.",tm:["Backofen vorheizen"]},
+  {t:"Backen, bis der Käse goldbraun ist, und direkt servieren.",tm:["180 °C Umluft","ca. 25 Min."]}
+ ],
+ tipp:"Schmeckt am besten direkt aus dem Ofen."},
+{id:"kirsch-mandel-schoko-muffins",foto:"fotos/muffins.jpg",buch:"backen",titel:"Kirsch-Mandel-Schoko-Muffins",
+ kurz:"Saftige Muffins mit Sauerkirschen, Mandeln und Schokoraspeln, oben in Kuvertüre getaucht.",
+ art:"muffin",tags:["12 Stück","20 Min. + 25 Min. Backzeit"],
+ gruppen:[
+  {n:"Teig",z:[[.5,"Glas","Sauerkirschen (200 g)"],[3,"","Eier"],[150,"g","Butter oder Margarine"],[150,"g","Zucker"],[.5,"Päck.","Vanillezucker"],[150,"g","Mehl"],[1.5,"TL","Backpulver"],[1,"TL","gemahlener Zimt"],[125,"g","gehackte Mandeln"],[100,"g","Schokoladenraspeln"]]},
+  {n:"Glasur",z:[[100,"g","Kuvertüre"],[40,"g","Butter oder Margarine"]]},
+  {n:"Für die Form",z:[[null,"","etwas Butter oder Margarine"]]}
+ ],
+ schritte:[
+  {t:"Kirschen im Sieb gut abtropfen lassen und 12 Stück zum Verzieren zur Seite legen."},
+  {t:"Muffinform einfetten und kalt stellen. Backofen vorheizen.",tm:["200 °C Ober-/Unterhitze","180 °C Umluft"]},
+  {t:"Eier mit dem Schneebesen schaumig schlagen, dann Butter, Zucker und Vanillezucker glatt unterrühren."},
+  {t:"Mehl, Backpulver und Zimt darübersieben und mit einem Holzlöffel zu einem glatten Teig verrühren."},
+  {t:"Mandeln, Schokoraspeln und Kirschen mischen und vorsichtig unter den Teig heben."},
+  {t:"Mulden etwa zu zwei Dritteln füllen und backen.",tm:["20–25 Min."]},
+  {t:"Form herausnehmen, 5–10 Minuten abkühlen lassen und die Muffins herauslösen."},
+  {t:"Kuvertüre und Fett im Wasserbad schmelzen, die Muffins mit der Oberseite eintauchen und je eine Kirsche daraufsetzen."}
+ ],
+ tipp:"Obst aus dem Glas richtig gut abtropfen lassen (notfalls mit Küchenpapier), sonst wird der Teig zu flüssig. In der Saison schmecken sie auch mit frischen Kirschen – mit einem Klecks Sahne fast wie Schwarzwälder Kirschtorte."}
+];
+
+/* ---------- Helfer ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BUCH={kochen:"Kochbuch",backen:"Backbuch"};
+let faktor=1;
+let favs=[];try{favs=JSON.parse(localStorage.getItem("rb-favs")||"[]")}catch(e){}
+const saveFavs=()=>{try{localStorage.setItem("rb-favs",JSON.stringify(favs))}catch(e){}};
+const fmt=(m,e)=>{if(m==null)return"";let v=m*faktor;
+  const fr={.25:"¼",.5:"½",.75:"¾"};const ganz=Math.floor(v),rest=+(v-ganz).toFixed(2);
+  let n;if(e!=="g"&&e!=="ml"){n=(ganz||"")+(fr[rest]||(rest?String(rest).slice(1).replace(".",","):""));if(!n)n="0";if(rest&&!fr[rest])n=String(+v.toFixed(1)).replace(".",",")}
+  else n=String(Math.round(v));
+  return n+(e?" "+e:"")};
+const view=document.getElementById("view");
+const bild=r=>r.foto?`<img class="foto" src="${esc(r.foto)}" alt="${esc(r.titel)}" loading="lazy">`:(ART[r.art]||ART[r.buch==="backen"?"kuchen":"topf"]);
+
+/* ---------- Ansichten ---------- */
+function liste(buch,q){
+  const ql=(q||"").trim().toLowerCase();
+  let rs=R.filter(r=>ql?true:r.buch===buch);
+  if(ql)rs=rs.filter(r=>(r.titel+" "+r.kurz+" "+r.tags.join(" ")+" "+r.gruppen.map(g=>g.z.map(z=>z[2]).join(" ")).join(" ")).toLowerCase().includes(ql));
+  rs.sort((a,b)=>(favs.includes(b.id)-favs.includes(a.id))||a.titel.localeCompare(b.titel,"de"));
+  const kopf=`<div class="lh"><h2>${ql?"Suche: „"+esc(q)+"“":(buch==="kochen"?"Herzhaftes & Leckeres":"Süßes aus dem Ofen")}</h2><span>${rs.length} ${rs.length===1?"Rezept":"Rezepte"}</span></div>`;
+  if(!rs.length){view.innerHTML=kopf+`<div class="empty"><h3>${ql?"Nichts gefunden":"Hier kommt bald was Leckeres hin"}</h3><p>${ql?"Versuch es mit einer Zutat oder einem anderen Wort.":"Die ersten "+(buch==="kochen"?"Kochrezepte":"Backrezepte")+" sind schon in Planung."}</p></div>`;return}
+  view.innerHTML=kopf+`<div class="grid">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}"><div class="art">${bild(r)}</div>${favs.includes(r.id)?`<span class="heart" aria-label="Lieblingsrezept">♥</span>`:""}<div class="txt"><h3>${esc(r.titel)}</h3><p>${esc(r.kurz)}</p><div class="meta">${(ql?[BUCH[r.buch]]:[]).concat(r.tags).map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div></div></button>`).join("")}</div>`;
+}
+function rezept(r){
+  const isFav=favs.includes(r.id);
+  view.innerHTML=`<button class="back" id="zur">← zurück zum ${BUCH[r.buch]}</button>
+  <div class="hero"><div><h2>${esc(r.titel)}</h2><p class="lead">${esc(r.kurz)}</p><div class="meta">${r.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
+  <div class="controls"><span style="font-weight:800">Menge</span><div class="seg" id="seg">${[.5,1,1.5,2].map(f=>`<button data-f="${f}" aria-pressed="${f===faktor}">${String(f).replace(".",",")}×</button>`).join("")}</div>
+  <button class="fav" id="fav" aria-pressed="${isFav}">${isFav?"♥ Lieblingsrezept":"♡ Als Liebling merken"}</button></div></div>
+  <div class="art">${bild(r)}</div></div>
+  <div class="cols"><aside class="ing"><h3>Zutaten</h3>${r.gruppen.map(g=>`<h4>${esc(g.n)}</h4><ul>${g.z.map(z=>`<li><label><input type="checkbox"><span><span class="q">${esc(fmt(z[0],z[1]))}</span> ${esc(z[2])}</span></label></li>`).join("")}</ul>`).join("")}
+  <p class="hint">Antippen zum Abhaken.</p></aside>
+  <section class="steps"><h3>Zubereitung</h3><ol class="st">${r.schritte.map(s=>`${s.s?`</ol><div class="sec">${esc(s.s)}</div><ol class="st" style="counter-reset:none">`:""}<li><div><p>${esc(s.t)}</p>${s.tm?`<div class="tm">${s.tm.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}${s.u?`<div class="uses">${s.u.map(z=>esc(fmt(z[0],z[1])+" "+z[2])).join(" · ")}</div>`:""}</div></li>`).join("")}</ol>
+  ${r.tipp?`<div class="tip"><b>Tipp:</b> ${esc(r.tipp)}</div>`:""}
+  ${r.orig?`<div class="orig"><div class="sec">Das Original</div>${r.orig.map(src=>`<img src="${esc(src)}" alt="Handgeschriebenes Originalrezept: ${esc(r.titel)}" loading="lazy">`).join("")}</div>`:""}</section></div>`;
+  document.getElementById("zur").onclick=()=>go(r.buch);
+  document.getElementById("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;faktor=+b.dataset.f;rezept(r)};
+  document.getElementById("fav").onclick=()=>{favs=isFav?favs.filter(x=>x!==r.id):favs.concat(r.id);saveFavs();rezept(r)};
+  view.querySelectorAll("ol.st li").forEach(li=>li.onclick=()=>li.classList.toggle("done"));
+}
+
+/* ---------- Navigation ---------- */
+const tabs=[...document.querySelectorAll(".tab")];
+function setTab(b){tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.b===b));document.body.dataset.buch=b}
+function go(h){if(location.hash==="#"+h)route();else location.hash=h}
+function route(){
+  const h=location.hash.slice(1)||"backen";const q=document.getElementById("q").value;
+  const r=R.find(x=>x.id===h);
+  if(r){setTab(r.buch);rezept(r)}else{const b=BUCH[h]?h:"backen";setTab(b);liste(b,q)}
+  window.scrollTo({top:0});
+}
+["kochen","backen"].forEach(b=>{const n=R.filter(r=>r.buch===b).length;document.getElementById("n-"+b).textContent=n?n+(n===1?" Rezept":" Rezepte"):"bald gefüllt"});
+tabs.forEach(t=>t.onclick=()=>{document.getElementById("q").value="";faktor=1;go(t.dataset.b)});
+document.getElementById("home").onclick=()=>{document.getElementById("q").value="";go("backen")};
+view.addEventListener("click",e=>{const c=e.target.closest(".rc");if(c){faktor=1;go(c.dataset.id)}});
+document.getElementById("q").addEventListener("input",e=>{const v=e.target.value;const h=location.hash.slice(1);const b=R.find(x=>x.id===h)?.buch||(BUCH[h]?h:"backen");setTab(b);liste(b,v)});
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
