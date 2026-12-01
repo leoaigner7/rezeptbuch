@@ -774,6 +774,8 @@ document.getElementById("q").addEventListener("input",e=>{const v=e.target.value
 window.addEventListener("hashchange",()=>route());
 route();
 laden();
+let zuletzt=Date.now();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-zuletzt>15000){zuletzt=Date.now();laden()}});
 }
 </script>
 </body>
