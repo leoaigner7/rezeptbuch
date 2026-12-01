@@ -144,6 +144,7 @@ footer{padding-bottom:100px}
 .nav a:hover{background:rgba(255,255,255,.32)}.nav b{background:#fff;color:var(--acc);border-radius:99px;font-size:12px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}.nav b[hidden]{display:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts .btn{min-height:44px;padding:0 16px}
 .msg a{color:var(--acc)}
+.acts .del{color:#d93b3b;border-color:light-dark(#f3c9c9,#5a2a2a)}.acts .del.warn{background:#d93b3b;color:#fff;border-color:#d93b3b}
 .tm .tchip{border:0;cursor:pointer;background:var(--acc);color:#fff;font-size:13px;font-weight:800;padding:4px 10px 4px 7px;border-radius:10px;display:inline-flex;align-items:center;gap:4px;min-height:30px}
 .tchip .i{width:16px;height:16px}.tchip.go{background:var(--mint)}
 .timers{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:70;display:grid;gap:8px;max-width:min(330px,calc(100vw - 28px))}
@@ -499,7 +500,7 @@ function rezept(r){
   <div class="hero"><div><h2>${esc(r.titel)}</h2><p class="lead">${esc(r.kurz)}</p><div class="meta">${r.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
   <div class="controls"><span style="font-weight:800">Menge</span><div class="seg" id="seg">${[.5,1,1.5,2].map(f=>`<button data-f="${f}" aria-pressed="${f===faktor}">${String(f).replace(".",",")}×</button>`).join("")}</div>
   <button class="fav" id="fav" aria-pressed="${isFav}">${isFav?"♥ Lieblingsrezept":"♡ Als Liebling merken"}</button>${r._db?`<button class="fav" id="edit">✎ Bearbeiten</button>`:""}</div>
-  <div class="acts"><button class="btn" id="aCook">${ico("play")} Kochmodus</button><button class="btn soft" id="aCart">${ico("cart")} Einkaufsliste</button><button class="btn soft" id="aPlan">${ico("cal")} Einplanen</button><button class="btn soft" id="aMagic">${ico("magic")} Umbauen</button></div><p class="msg" id="aMsg" role="status"></p></div>
+  <div class="acts"><button class="btn" id="aCook">${ico("play")} Kochmodus</button><button class="btn soft" id="aCart">${ico("cart")} Einkaufsliste</button><button class="btn soft" id="aPlan">${ico("cal")} Einplanen</button><button class="btn soft" id="aMagic">${ico("magic")} Umbauen</button><button class="btn ghost del" id="aDel">${ico("x")} Löschen</button></div><p class="msg" id="aMsg" role="status"></p></div>
   <div class="art">${bild(r)}</div></div>
   <div class="cols"><aside class="ing"><h3>Zutaten</h3>${r.gruppen.map(g=>`<h4>${esc(g.n)}</h4><ul>${g.z.map(z=>`<li><label><input type="checkbox"><span><span class="q">${esc(fmt(z[0],z[1]))}</span> ${esc(z[2])}</span></label></li>`).join("")}</ul>`).join("")}
   <p class="hint">Antippen zum Abhaken.</p></aside>
@@ -515,6 +516,16 @@ function rezept(r){
   document.getElementById("aCart").onclick=async()=>{await aufListe(r,faktor);document.getElementById("aMsg").innerHTML='Zutaten sind auf der <a href="#einkauf">Einkaufsliste</a> ✓'};
   document.getElementById("aPlan").onclick=()=>einplanen(r);
   document.getElementById("aMagic").onclick=()=>umbauen(r);
+  let sicher=false;const dl=document.getElementById("aDel");
+  dl.onclick=async()=>{
+    if(!sicher){sicher=true;dl.classList.add("warn");dl.innerHTML=ico("x")+" Wirklich löschen?";document.getElementById("aMsg").textContent=r._db?"Nochmal tippen – das Rezept wird für euch beide gelöscht.":"Nochmal tippen – das Rezept wird ausgeblendet (in den Einstellungen wiederherstellbar).";return}
+    dl.disabled=true;
+    try{
+      if(r._db){if(!cfg)throw new Error("Nicht mit der Datenbank verbunden.");await sb("/rest/v1/recipes?id=eq."+encodeURIComponent(r._db),{method:"DELETE"});dbR=dbR.filter(x=>x.id!==r.id)}
+      else await aendere("versteckt",V=>{if(!V.includes(r.id))V.push(r.id)});
+      aufbauen();zaehlen();zeige("„"+r.titel+"“ wurde gelöscht.");setTimeout(()=>zeige(""),3000);history.replaceState(null,"","#"+r.buch);route();
+    }catch(err){document.getElementById("aMsg").textContent=err.message;dl.disabled=false}
+  };
 }
 
 /* ---------- Eigene Rezepte: Speicher (Supabase) ---------- */
@@ -522,7 +533,8 @@ let cfg=null;try{cfg=JSON.parse(localStorage.getItem("rb-cfg")||"null")}catch(e)
 let aiKey="";try{aiKey=localStorage.getItem("rb-ai")||""}catch(e){}
 let aiModel="claude-sonnet-5-5";try{aiModel=localStorage.getItem("rb-model")||aiModel}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem("rb-cfg",JSON.stringify(cfg));localStorage.setItem("rb-ai",aiKey);localStorage.setItem("rb-model",aiModel)}catch(e){}};
-const BASE=R.length;
+const ALLE=R.slice();let dbR=[];
+function aufbauen(){const weg=geteilt.versteckt||[];R.splice(0,R.length,...ALLE.filter(r=>!weg.includes(r.id)),...dbR)}
 const sbH=(extra)=>Object.assign({apikey:cfg.key},/^eyJ/.test(cfg.key)?{Authorization:"Bearer "+cfg.key}:{},extra||{});
 async function sb(path,opt){
   const res=await fetch(cfg.url.replace(/\/+$/,"")+path,Object.assign({},opt,{headers:sbH(opt&&opt.headers)}));
@@ -542,9 +554,9 @@ function zeige(msg,warn){status.textContent=msg;status.className="status"+(warn?
 async function laden(){
   if(!cfg)return;
   try{
-    const rows=await sb("/rest/v1/recipes?select=id,data&order=created_at.asc");
-    R.splice(BASE);rows.forEach(r=>R.push(norm(r.data||{},r.id)));
     try{const s=await sb("/rest/v1/settings?select=key,value");geteiltAusDb(s);const k=(s||[]).find(x=>x.key==="anthropic_key");const m=(s||[]).find(x=>x.key==="model");if(k&&k.value){aiKey=k.value}if(m&&m.value){aiModel=m.value}saveCfg()}catch(e){}
+    const rows=await sb("/rest/v1/recipes?select=id,data&order=created_at.asc");
+    dbR=rows.map(r=>norm(r.data||{},r.id));aufbauen();
     zeige("");zaehlen();const hh=location.hash.slice(1);if(!(hh==="neu"||hh==="einstellungen"||hh==="kuehlschrank"||hh.startsWith("bearbeiten-")))route(true);
   }catch(e){zeige("Eigene Rezepte konnten nicht geladen werden – Internet oder Einstellungen prüfen.",true)}
 }
@@ -794,6 +806,7 @@ function einstellungen(hinweis){
     <p class="msg" id="sMsg" role="status"></p>
     <div class="actions"><button class="btn" type="submit">Speichern &amp; testen</button><button class="btn soft" type="button" id="sLink">Link für weiteres Handy kopieren</button></div>
     <p class="help" id="sLinkOut"></p>
+    ${(geteilt.versteckt||[]).length?`<h3>Gelöschte Grundrezepte</h3><p class="help">${(geteilt.versteckt||[]).map(id=>esc((ALLE.find(r=>r.id===id)||{titel:id}).titel)).join(", ")}</p><div class="actions"><button class="btn soft" type="button" id="sBack">Wiederherstellen</button></div>`:""}
   </form>`;
   const $=id=>document.getElementById(id);
   $("zur").onclick=()=>go(document.body.dataset.buch||"backen");
@@ -806,6 +819,7 @@ function einstellungen(hinweis){
       $("sMsg").textContent="Verbunden ✓";laden();
     }catch(err){$("sMsg").textContent=err.message}
   };
+  if($("sBack"))$("sBack").onclick=async()=>{await aendere("versteckt",V=>V.splice(0));aufbauen();zaehlen();einstellungen()};
   $("sLink").onclick=async()=>{if(!cfg){$("sMsg").textContent="Erst speichern.";return}
     const link=location.origin+location.pathname+"#verbinden="+btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
     $("sLinkOut").textContent=link;try{await navigator.clipboard.writeText(link);$("sMsg").textContent="Link kopiert – auf dem anderen Handy öffnen."}catch(e){$("sMsg").textContent="Link unten markieren und kopieren."}};
@@ -824,10 +838,10 @@ x:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" strok
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 /* ---------- Gemeinsame Daten (Einkauf, Plan) ---------- */
-let geteilt={einkauf:[],plan:{}};
+let geteilt={einkauf:[],plan:{},versteckt:[]};
 try{const g=JSON.parse(localStorage.getItem("rb-geteilt")||"null");if(g)geteilt=Object.assign(geteilt,g)}catch(e){}
 const merkeGeteilt=()=>{try{localStorage.setItem("rb-geteilt",JSON.stringify(geteilt))}catch(e){}};
-function geteiltAusDb(rows){(rows||[]).forEach(r=>{if(r.key==="einkauf"||r.key==="plan"){try{const v=JSON.parse(r.value);if(r.key==="einkauf"&&Array.isArray(v))geteilt.einkauf=v;if(r.key==="plan"&&v&&typeof v==="object")geteilt.plan=v}catch(e){}}});merkeGeteilt();badge()}
+function geteiltAusDb(rows){(rows||[]).forEach(r=>{if(r.key==="einkauf"||r.key==="plan"||r.key==="versteckt"){try{const v=JSON.parse(r.value);if(r.key==="versteckt"&&Array.isArray(v))geteilt.versteckt=v;if(r.key==="einkauf"&&Array.isArray(v))geteilt.einkauf=v;if(r.key==="plan"&&v&&typeof v==="object")geteilt.plan=v}catch(e){}}});merkeGeteilt();badge()}
 async function aendere(key,fn){
   if(cfg){try{const rows=await sb("/rest/v1/settings?select=key,value&key=eq."+key);if(rows&&rows[0]){try{const v=JSON.parse(rows[0].value);if(v!=null)geteilt[key]=v}catch(e){}}}catch(e){}}
   fn(geteilt[key]);merkeGeteilt();badge();
@@ -1034,7 +1048,7 @@ document.getElementById("gear").onclick=()=>go("einstellungen");
 view.addEventListener("click",e=>{const c=e.target.closest(".rc");if(c){faktor=1;go(c.dataset.id)}});
 document.getElementById("q").addEventListener("input",e=>{const v=e.target.value;const h=location.hash.slice(1);const b=R.find(x=>x.id===h)?.buch||(BUCH[h]?h:(document.body.dataset.buch||"backen"));setTab(b);liste(b,v)});
 window.addEventListener("hashchange",()=>route());
-badge();tick();route();
+aufbauen();zaehlen();badge();tick();route();
 laden();
 let zuletzt=Date.now();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-zuletzt>15000){zuletzt=Date.now();laden()}});
