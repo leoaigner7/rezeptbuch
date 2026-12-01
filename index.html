@@ -540,7 +540,7 @@ async function kiAuslesen(files){
   for(let i=0;i<imgs.length;i++){const b=await zuJpeg(imgs[i],1568,null,.85);content.push({type:"text",text:"Bild "+i+":"});content.push({type:"image",source:{type:"base64",media_type:"image/jpeg",data:await zuB64(b)}})}
   content.push({type:"text",text:KI_PROMPT});
   let txt="";
-  if(/^AIza/.test(aiKey)){
+  if(!/^sk-ant/.test(aiKey)){
     const parts=content.map(c=>c.type==="text"?{text:c.text}:{inline_data:{mime_type:"image/jpeg",data:c.source.data}});
     const models=/^gemini/.test(aiModel)?[aiModel]:["gemini-flash-latest","gemini-2.5-flash"];
     let last="";
@@ -649,8 +649,8 @@ function einstellungen(hinweis){
     <label class="fld"><span class="lab">Projekt-URL</span><input id="sUrl" value="${esc(cfg?cfg.url:"")}" placeholder="https://xxxx.supabase.co" autocomplete="off"></label>
     <label class="fld"><span class="lab">Anon / Publishable Key</span><input id="sKey" value="${esc(cfg?cfg.key:"")}" autocomplete="off"></label>
     <h3>KI zum Auslesen von Fotos</h3>
-    <label class="fld"><span class="lab">KI-Schlüssel</span><input id="sAi" type="password" value="${esc(aiKey)}" placeholder="AIza… (Google Gemini, kostenlos) oder sk-ant-…" autocomplete="off"><small class="help">Kostenlos: Google-Gemini-Schlüssel aus aistudio.google.com. Wird in eurer Datenbank gespeichert, damit beide Handys ihn haben.</small></label>
-    <label class="fld"><span class="lab">KI-Modell <small>(leer lassen = automatisch)</small></span><input id="sModel" value="${esc(/^AIza/.test(aiKey)&&!/^gemini/.test(aiModel)?"":aiModel)}"></label>
+    <label class="fld"><span class="lab">KI-Schlüssel</span><input id="sAi" type="password" value="${esc(aiKey)}" placeholder="Google-Gemini-Schlüssel (kostenlos) oder sk-ant-…" autocomplete="off"><small class="help">Kostenlos: Google-Gemini-Schlüssel aus aistudio.google.com. Wird in eurer Datenbank gespeichert, damit beide Handys ihn haben.</small></label>
+    <label class="fld"><span class="lab">KI-Modell <small>(leer lassen = automatisch)</small></span><input id="sModel" value="${esc(!/^sk-ant/.test(aiKey)&&!/^gemini/.test(aiModel)?"":aiModel)}"></label>
     <p class="msg" id="sMsg" role="status"></p>
     <div class="actions"><button class="btn" type="submit">Speichern &amp; testen</button><button class="btn soft" type="button" id="sLink">Link für weiteres Handy kopieren</button></div>
     <p class="help" id="sLinkOut"></p>
@@ -660,7 +660,7 @@ function einstellungen(hinweis){
   $("sf").onsubmit=async ev=>{ev.preventDefault();
     const url=$("sUrl").value.trim(),key=$("sKey").value.trim();
     if(!/^https:\/\/[^\s]+$/.test(url)||!key){$("sMsg").textContent="Bitte URL und Key eintragen.";return}
-    cfg={url,key};aiKey=$("sAi").value.trim();aiModel=$("sModel").value.trim()||(/^AIza/.test(aiKey)?"gemini-flash-latest":"claude-sonnet-5-5");saveCfg();$("sMsg").textContent="Teste Verbindung …";
+    cfg={url,key};aiKey=$("sAi").value.trim();aiModel=$("sModel").value.trim()||(!/^sk-ant/.test(aiKey)?"gemini-flash-latest":"claude-sonnet-5-5");saveCfg();$("sMsg").textContent="Teste Verbindung …";
     try{await sb("/rest/v1/recipes?select=id&limit=1");
       if(aiKey)await sb("/rest/v1/settings",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{key:"anthropic_key",value:aiKey},{key:"model",value:aiModel}])});
       $("sMsg").textContent="Verbunden ✓";laden();
