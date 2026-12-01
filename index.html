@@ -195,6 +195,7 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.ing{position:static}}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;transform:none}.tab{padding:10px 12px;gap:10px}.tab small{display:none}.tab b{font-size:19px}.tab .ic{width:42px;height:42px;border-radius:14px}.seg button{padding:0 11px}.controls>span{display:none}.tools{flex:1 1 100%}.logo{width:52px;height:52px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.vars{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}.vars span{font-weight:800;margin-right:2px}.vars button{font:inherit;font-weight:700;border:2px solid var(--acc);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer}.vars button[aria-pressed="true"]{background:var(--acc);color:#fff}
 </style>
 </head>
 <body data-buch="backen">
@@ -267,7 +268,7 @@ const R=[
   {t:"Die Zimtschnecken direkt nach dem Backen mit dem Frosting bestreichen und am besten lauwarm genießen."}
  ],
  tipp:"Das Frosting kommt auf die noch heißen Schnecken – so schmilzt es leicht und zieht in die Rillen."},
-{id:"rotweinkuchen",buch:"backen",titel:"Rotweinkuchen",
+{id:"rotweinkuchen",buch:"backen",titel:"Rotweinkuchen",gruppe:"Rotweinkuchen",variante:"mit Rama & Schokostreuseln",
  kurz:"",
  art:"kasten",tags:[],orig:["orig/rotwein.jpg"],
  gruppen:[{n:"Zutaten",z:[[200,"g","Rama"],[200,"g","Zucker"],[4,"","Eier"],[1,"Päck.","Vanillezucker"],[250,"g","Mehl"],[1,"Päck.","Backpulver"],[1,"TL","Zimt"],[1,"TL","Kakao"],[100,"g","Schokostreusel"],[0.125,"l","Rotwein"]]}],
@@ -480,19 +481,23 @@ const view=document.getElementById("view");
 const bild=r=>r.foto?`<img class="foto" src="${esc(r.foto)}" alt="${esc(r.titel)}" loading="lazy">`:(ART[r.art]||ART[r.buch==="backen"?"kuchen":"topf"]);
 
 /* ---------- Ansichten ---------- */
+const varianten=r=>r.gruppe?R.filter(x=>x.gruppe===r.gruppe&&x.buch===r.buch):[r];
+function buendeln(rs){const ges=new Set();return rs.filter(r=>{if(!r.gruppe)return true;const k=r.buch+"|"+r.gruppe;if(ges.has(k))return false;ges.add(k);return true})}
 function liste(buch,q){
   const ql=(q||"").trim().toLowerCase();
   let rs=R.filter(r=>ql?true:r.buch===buch);
   if(ql)rs=rs.filter(r=>(r.titel+" "+r.kurz+" "+r.tags.join(" ")+" "+r.gruppen.map(g=>g.z.map(z=>z[2]).join(" ")).join(" ")).toLowerCase().includes(ql));
-  rs.sort((a,b)=>(favs.includes(b.id)-favs.includes(a.id))||a.titel.localeCompare(b.titel,"de"));
+  rs=buendeln(rs);
+  const gt=r=>r.gruppe&&varianten(r).length>1?r.gruppe:r.titel;
+  rs.sort((a,b)=>(favs.includes(b.id)-favs.includes(a.id))||gt(a).localeCompare(gt(b),"de"));
   const kopf=`<div class="lh"><h2>${ql?"Suche: „"+esc(q)+"“":(buch==="kochen"?"Herzhaftes & Leckeres":"Süßes aus dem Ofen")}</h2><span>${rs.length} ${rs.length===1?"Rezept":"Rezepte"}</span></div>`;
   if(!rs.length){view.innerHTML=kopf+`<div class="empty"><h3>${ql?"Nichts gefunden":"Hier kommt bald was Leckeres hin"}</h3><p>${ql?"Versuch es mit einer Zutat oder einem anderen Wort.":"Die ersten "+(buch==="kochen"?"Kochrezepte":"Backrezepte")+" sind schon in Planung."}</p></div>`;return}
-  view.innerHTML=kopf+`<div class="grid">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}"><div class="art">${bild(r)}</div>${favs.includes(r.id)?`<span class="heart" aria-label="Lieblingsrezept">♥</span>`:""}<div class="txt"><h3>${esc(r.titel)}</h3><p>${esc(r.kurz)}</p><div class="meta">${(ql?[BUCH[r.buch]]:[]).concat(r.tags).map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div></div></button>`).join("")}</div>`;
+  view.innerHTML=kopf+`<div class="grid">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}"><div class="art">${bild(r)}</div>${favs.includes(r.id)?`<span class="heart" aria-label="Lieblingsrezept">♥</span>`:""}<div class="txt"><h3>${esc(gt(r))}</h3><p>${esc(r.kurz)}</p><div class="meta">${(ql?[BUCH[r.buch]]:[]).concat(varianten(r).length>1?[varianten(r).length+" Varianten"]:[]).concat(r.tags).map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div></div></button>`).join("")}</div>`;
 }
 function rezept(r){
   const isFav=favs.includes(r.id);
   view.innerHTML=`<button class="back" id="zur">← zurück zum ${BUCH[r.buch]}</button>
-  <div class="hero"><div><h2>${esc(r.titel)}</h2><p class="lead">${esc(r.kurz)}</p><div class="meta">${r.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
+  <div class="hero"><div><h2>${esc(r.titel)}</h2>${varianten(r).length>1?`<div class="vars" id="vars"><span>Variante:</span>${varianten(r).map((v,i)=>`<button data-v="${esc(v.id)}" aria-pressed="${v.id===r.id}">${esc(v.variante||"Variante "+(i+1))}</button>`).join("")}</div>`:""}<p class="lead">${esc(r.kurz)}</p><div class="meta">${r.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
   <div class="controls"><span style="font-weight:800">Menge</span><div class="seg" id="seg">${[.5,1,1.5,2].map(f=>`<button data-f="${f}" aria-pressed="${f===faktor}">${String(f).replace(".",",")}×</button>`).join("")}</div>
   <button class="fav" id="fav" aria-pressed="${isFav}">${isFav?"♥ Lieblingsrezept":"♡ Als Liebling merken"}</button>${r._db?`<button class="fav" id="edit">✎ Bearbeiten</button>`:""}</div>
   <div class="acts"><button class="btn" id="aCook">${ico("play")} Kochmodus</button><button class="btn soft" id="aCart">${ico("cart")} Einkaufsliste</button><button class="btn soft" id="aPlan">${ico("cal")} Einplanen</button><button class="btn soft" id="aMagic">${ico("magic")} Umbauen</button><button class="btn ghost del" id="aDel">${ico("x")} Löschen</button></div><p class="msg" id="aMsg" role="status"></p></div>
@@ -503,6 +508,7 @@ function rezept(r){
   ${r.tipp?`<div class="tip"><b>Tipp:</b> ${esc(r.tipp)}</div>`:""}
   ${r.orig?`<div class="orig"><div class="sec">Das Original</div>${r.orig.map(src=>`<img src="${esc(src)}" alt="Handgeschriebenes Originalrezept: ${esc(r.titel)}" loading="lazy">`).join("")}</div>`:""}</section></div>`;
   document.getElementById("zur").onclick=()=>go(r.buch);
+  const vs=document.getElementById("vars");if(vs)vs.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.v===r.id)return;history.replaceState(null,"","#"+b.dataset.v);route()};
   document.getElementById("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;faktor=+b.dataset.f;rezept(r)};
   document.getElementById("fav").onclick=()=>{favs=isFav?favs.filter(x=>x!==r.id):favs.concat(r.id);saveFavs();rezept(r)};
   view.querySelectorAll("ol.st li").forEach(li=>li.onclick=()=>li.classList.toggle("done"));
@@ -542,7 +548,7 @@ function norm(d,id){
     art:d.buch==="kochen"?"topf":"kuchen",
     gruppen:(Array.isArray(d.gruppen)?d.gruppen:[]).map(g=>({n:String(g.n||"Zutaten"),z:(Array.isArray(g.z)?g.z:[]).map(z=>[typeof z[0]==="number"&&isFinite(z[0])?z[0]:null,String(z[1]||""),String(z[2]||"")])})),
     schritte:(Array.isArray(d.schritte)?d.schritte:[]).map(s=>({s:s.s?String(s.s):"",t:String(s.t||""),tm:Array.isArray(s.tm)&&s.tm.length?s.tm.map(String):null})),
-    tipp:d.tipp?String(d.tipp):""};
+    tipp:d.tipp?String(d.tipp):"",gruppe:d.gruppe?String(d.gruppe):"",variante:d.variante?String(d.variante):""};
 }
 const status=document.getElementById("status");
 function zeige(msg,warn){status.textContent=msg;status.className="status"+(warn?" warn":"");status.hidden=!msg}
@@ -767,6 +773,7 @@ function editor(r){
   $("fr").onsubmit=async ev=>{ev.preventDefault();
     const d={buch,titel:$("fTitel").value.trim(),kurz:$("fKurz").value.trim(),tags:$("fTags").value.split(",").map(s=>s.trim()).filter(Boolean),
       gruppen:parseZutaten($("fZut").value),schritte:parseSchritte($("fSchr").value),tipp:$("fTipp").value.trim(),foto:fotoWeg?"":(e.foto||"")};
+    if(r&&r.gruppe){d.gruppe=r.gruppe;d.variante=r.variante||""}
     if(!d.titel||!d.gruppen.length||!d.schritte.length){$("fMsg").textContent="Bitte Titel, Zutaten und Zubereitung ausfüllen.";return}
     if(!cfg){$("fMsg").textContent="Noch nicht mit der Datenbank verbunden – siehe Einstellungen.";return}
     $("fSave").disabled=true;$("fMsg").textContent="Speichere …";
@@ -1034,7 +1041,7 @@ function route(still){
     if(r){setTab(r.buch);rezept(r)}else{const b=BUCH[h]?h:(document.body.dataset.buch||"backen");setTab(b);liste(b,q)}}
   if(still!==true)window.scrollTo({top:0});
 }
-function zaehlen(){["kochen","backen"].forEach(b=>{const n=R.filter(r=>r.buch===b).length;document.getElementById("n-"+b).textContent=n?n+(n===1?" Rezept":" Rezepte"):"bald gefüllt"})}
+function zaehlen(){["kochen","backen"].forEach(b=>{const n=buendeln(R.filter(r=>r.buch===b)).length;document.getElementById("n-"+b).textContent=n?n+(n===1?" Rezept":" Rezepte"):"bald gefüllt"})}
 zaehlen();
 tabs.forEach(t=>t.onclick=()=>{document.getElementById("q").value="";faktor=1;go(t.dataset.b)});
 document.getElementById("home").onclick=()=>{document.getElementById("q").value="";go("backen")};
