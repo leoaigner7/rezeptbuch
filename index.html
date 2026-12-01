@@ -533,7 +533,7 @@ const KI_PROMPT=`Du bekommst ein oder mehrere Bilder zu EINEM Rezept (z. B. Scre
 "tipp":"optionaler Tipp oder leer",
 "foto":{"index":Index des Bildes (ab 0), das das FERTIGE GERICHT am schönsten zeigt, oder null,"box":[x0,y0,x1,y1] Ausschnitt als Anteile 0-1, der nur das Gericht zeigt und Text-Einblendungen, Logos, Menüs und Ränder weglässt}}
 Regeln: Deutsch. Mengen als Dezimalzahl (½ = 0.5). Einheiten kurz: g, kg, ml, l, EL, TL, Pck., Prise, Becher, Stück, Dose. Zutaten ohne Menge: Menge null. Schritte klar und knapp in eigenen Worten, Reihenfolge wie im Original, keine Mengen weglassen. Erfinde nichts, was nicht auf den Bildern steht – fehlt etwas Wichtiges, schreib es in "tipp". "buch" ist "backen" für Kuchen, Gebäck, Desserts, Brot, sonst "kochen".`;
-async function kiAuslesen(files){
+async function kiAuslesen(files,onStatus){
   if(!aiKey)throw new Error("Es ist noch kein KI-Schlüssel eingetragen (Einstellungen).");
   const imgs=[];for(const f of files){const im=await ladeBild(f);imgs.push(im)}
   const content=[];
@@ -542,17 +542,24 @@ async function kiAuslesen(files){
   let txt="";
   if(!/^sk-ant/.test(aiKey)){
     const parts=content.map(c=>c.type==="text"?{text:c.text}:{inline_data:{mime_type:"image/jpeg",data:c.source.data}});
-    const models=/^gemini/.test(aiModel)?[aiModel]:["gemini-flash-latest","gemini-2.5-flash"];
-    let last="";
-    for(const m of models){
-      const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":aiKey},
-        body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseMimeType:"application/json",temperature:.2}})});
-      const j=await res.json().catch(()=>({}));
-      if(res.ok){txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("");break}
-      last="KI-Fehler "+res.status+": "+((j.error&&j.error.message)||"unbekannt");
-      if(res.status===429){last="Das kostenlose KI-Kontingent ist gerade aufgebraucht – in ein paar Minuten nochmal probieren.";break}
-      if(res.status!==404)break;
+    const models=[...new Set((/^gemini/.test(aiModel)?[aiModel]:[]).concat(["gemini-flash-latest","gemini-2.5-flash","gemini-flash-lite-latest","gemini-2.5-flash-lite"]))];
+    let last="";const warte=ms=>new Promise(r=>setTimeout(r,ms));
+    outer:for(const m of models){
+      for(let v=0;v<2;v++){
+        if(onStatus)onStatus(v||m!==models[0]?"Google ist gerade ausgelastet – versuche es nochmal …":"KI liest …");
+        let res,j={};
+        try{res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":aiKey},
+          body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseMimeType:"application/json",temperature:.2}})});j=await res.json().catch(()=>({}))}
+        catch(e){last="Keine Verbindung zur KI.";await warte(1500);continue}
+        if(res.ok){txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("");if(txt)break outer;last="Die KI hat nichts zurückgegeben.";break}
+        last="KI-Fehler "+res.status+": "+((j.error&&j.error.message)||"unbekannt");
+        if(res.status===400||res.status===401||res.status===403)break outer;
+        if(res.status===404)break;
+        if(res.status===429){last="Das kostenlose KI-Kontingent ist gerade aufgebraucht – in ein paar Minuten nochmal probieren.";break}
+        await warte(2500*(v+1));
+      }
     }
+    if(!txt&&/50[0-9]/.test(last))last="Google ist gerade überlastet. Bitte in 1–2 Minuten nochmal auf „Rezept auslesen“ tippen.";
     if(!txt)throw new Error(last||"Die KI hat nichts zurückgegeben.");
   }else{
   const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":aiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
@@ -607,7 +614,7 @@ function editor(r){
     $("kiGo").onclick=async()=>{
       if(!aiKey){$("kiMsg").textContent="Erst in den Einstellungen (Zahnrad oben) den KI-Schlüssel eintragen.";return}
       $("kiGo").disabled=true;$("kiGo").textContent="KI liest …";$("kiMsg").textContent="Das dauert meist 10–30 Sekunden.";
-      try{const {d,foto}=await kiAuslesen(files);const n=norm(d,"x");
+      try{const {d,foto}=await kiAuslesen(files,t=>$("kiMsg").textContent=t);const n=norm(d,"x");
         buch=n.buch;setTab(buch);$("fb").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===buch));
         $("fTitel").value=n.titel;$("fKurz").value=n.kurz;$("fTags").value=n.tags.join(", ");$("fZut").value=zutatenText(n.gruppen);$("fSchr").value=schritteText(n.schritte);$("fTipp").value=n.tipp;
         if(foto){neuFoto=foto;fotoWeg=false;zeigFoto(foto)}
