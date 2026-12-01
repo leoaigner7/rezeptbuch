@@ -112,9 +112,32 @@ ol.st p{margin:6px 0 0;max-width:62ch}
 .tip b{color:var(--mint)}
 .orig img{display:block;width:100%;max-width:620px;border-radius:18px;margin-top:10px;transform:rotate(-1deg);box-shadow:0 12px 28px -14px rgba(60,20,50,.45)}
 .art{overflow:hidden}.art img.foto{width:100%;height:100%;object-fit:cover;display:block}
+.tools{display:flex;gap:10px;align-items:center;flex:0 1 400px}.tools .sw{flex:1}
+.gear{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;cursor:pointer;display:grid;place-items:center}.gear svg{width:24px}.gear:hover{background:rgba(255,255,255,.35)}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:20;border:0;border-radius:99px;background:var(--acc);color:#fff;font:600 18px Fredoka,sans-serif;padding:0 22px 0 16px;height:58px;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.14),0 14px 30px -10px rgba(0,0,0,.4);transition:transform .2s}
+.fab span{font-size:30px;line-height:1;margin-top:-3px}.fab:hover{transform:translateY(-2px) rotate(-2deg)}.fab[hidden]{display:none}
+.status{background:light-dark(#fff1c7,#3a3014);border-radius:16px;padding:10px 16px;font-weight:700;margin:0 0 14px}.status.warn{background:light-dark(#ffe1e1,#3a1a1a)}
+.btn{border:0;border-radius:99px;background:var(--acc);color:#fff;font-weight:800;min-height:48px;padding:0 22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:disabled{opacity:.5;cursor:default}.btn.soft{background:var(--acc2);color:var(--ink)}.btn.ghost{background:none;border:2px solid var(--line);color:var(--ink)}.btn.danger{background:#d93b3b}
+.ki{background:linear-gradient(135deg,var(--acc2),light-dark(#fff1c7,#3a3014));border-radius:28px;padding:22px;display:grid;gap:14px;margin-bottom:28px}
+.ki h3{font-size:24px}.ki p{margin:6px 0 0}.ki .btn{justify-self:start}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs:empty{display:none}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.msg{margin:0;font-weight:700;min-height:1.2em}
+.form{display:grid;gap:18px;max-width:760px}.form h3{font-size:22px;margin-top:8px}
+.fld{display:grid;gap:6px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lab{font-weight:800}.lab small{font-weight:600;color:var(--soft)}
+.form input,.form textarea{width:100%;font-size:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;font-family:inherit}
+.form input:focus,.form textarea:focus{outline:none;border-color:var(--acc)}
+.form textarea{resize:vertical;line-height:1.5}
+.help{color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+.fotobox{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.fotobox .art{width:220px;aspect-ratio:4/3;border-radius:20px;background:var(--acc3);border:2px dashed var(--line);display:grid;place-items:center;color:var(--soft);font-weight:700;font-size:14px}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap}.file{position:relative}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+main{padding-bottom:110px}
+footer{padding-bottom:100px}
 footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.ing{position:static}}
-@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;transform:none}.tab{padding:10px 12px;gap:10px}.tab small{display:none}.tab b{font-size:19px}.tab .ic{width:42px;height:42px;border-radius:14px}.seg button{padding:0 11px}.controls>span{display:none}.sw{flex:1 1 100%}.logo{width:52px;height:52px}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;transform:none}.tab{padding:10px 12px;gap:10px}.tab small{display:none}.tab b{font-size:19px}.tab .ic{width:42px;height:42px;border-radius:14px}.seg button{padding:0 11px}.controls>span{display:none}.tools{flex:1 1 100%}.logo{width:52px;height:52px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -127,7 +150,7 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
         <span class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="34" rx="6" fill="#f0457a"/><rect x="8" y="8" width="8" height="34" rx="3" fill="#c22a5a"/><path d="M24 30s-6-3.6-6-7.4a3.4 3.4 0 0 1 6-2.2 3.4 3.4 0 0 1 6 2.2C30 26.4 24 30 24 30z" fill="#fff"/></svg></span>
         <span><h1>Koch- &amp; Backbuch</h1><div class="ded">für dich – von Leo ♥</div></span>
       </button>
-      <label class="sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="search" id="q" type="search" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte durchsuchen"></label>
+      <div class="tools"><label class="sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="search" id="q" type="search" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte durchsuchen"></label><button class="gear" id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="t-backen" data-b="backen">
@@ -141,7 +164,8 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
     </div>
   </div>
 </header>
-<main><div class="wrap" id="view"></div></main>
+<main><div class="wrap"><p class="status" id="status" hidden></p><div id="view"></div></div></main>
+<button class="fab" id="fab"><span aria-hidden="true">+</span> Rezept</button>
 <footer>Mit Liebe gesammelt · Zutaten und Schritte zum Abhaken antippen</footer>
 <script>
 {
@@ -417,7 +441,7 @@ function rezept(r){
   view.innerHTML=`<button class="back" id="zur">← zurück zum ${BUCH[r.buch]}</button>
   <div class="hero"><div><h2>${esc(r.titel)}</h2><p class="lead">${esc(r.kurz)}</p><div class="meta">${r.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
   <div class="controls"><span style="font-weight:800">Menge</span><div class="seg" id="seg">${[.5,1,1.5,2].map(f=>`<button data-f="${f}" aria-pressed="${f===faktor}">${String(f).replace(".",",")}×</button>`).join("")}</div>
-  <button class="fav" id="fav" aria-pressed="${isFav}">${isFav?"♥ Lieblingsrezept":"♡ Als Liebling merken"}</button></div></div>
+  <button class="fav" id="fav" aria-pressed="${isFav}">${isFav?"♥ Lieblingsrezept":"♡ Als Liebling merken"}</button>${r._db?`<button class="fav" id="edit">✎ Bearbeiten</button>`:""}</div></div>
   <div class="art">${bild(r)}</div></div>
   <div class="cols"><aside class="ing"><h3>Zutaten</h3>${r.gruppen.map(g=>`<h4>${esc(g.n)}</h4><ul>${g.z.map(z=>`<li><label><input type="checkbox"><span><span class="q">${esc(fmt(z[0],z[1]))}</span> ${esc(z[2])}</span></label></li>`).join("")}</ul>`).join("")}
   <p class="hint">Antippen zum Abhaken.</p></aside>
@@ -428,25 +452,234 @@ function rezept(r){
   document.getElementById("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;faktor=+b.dataset.f;rezept(r)};
   document.getElementById("fav").onclick=()=>{favs=isFav?favs.filter(x=>x!==r.id):favs.concat(r.id);saveFavs();rezept(r)};
   view.querySelectorAll("ol.st li").forEach(li=>li.onclick=()=>li.classList.toggle("done"));
+  if(r._db)document.getElementById("edit").onclick=()=>go("bearbeiten-"+r.id);
+}
+
+/* ---------- Eigene Rezepte: Speicher (Supabase) ---------- */
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem("rb-cfg")||"null")}catch(e){}
+let aiKey="";try{aiKey=localStorage.getItem("rb-ai")||""}catch(e){}
+let aiModel="claude-sonnet-5-5";try{aiModel=localStorage.getItem("rb-model")||aiModel}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem("rb-cfg",JSON.stringify(cfg));localStorage.setItem("rb-ai",aiKey);localStorage.setItem("rb-model",aiModel)}catch(e){}};
+const BASE=R.length;
+const sbH=(extra)=>Object.assign({apikey:cfg.key},/^eyJ/.test(cfg.key)?{Authorization:"Bearer "+cfg.key}:{},extra||{});
+async function sb(path,opt){
+  const res=await fetch(cfg.url.replace(/\/+$/,"")+path,Object.assign({},opt,{headers:sbH(opt&&opt.headers)}));
+  if(!res.ok){throw new Error("Datenbank "+res.status+": "+(await res.text()).slice(0,200))}
+  const t=await res.text();return t?JSON.parse(t):null;
+}
+function norm(d,id){
+  return {id:"u-"+id,_db:id,buch:d.buch==="kochen"?"kochen":"backen",titel:String(d.titel||"Ohne Titel"),kurz:String(d.kurz||""),
+    tags:Array.isArray(d.tags)?d.tags.map(String).filter(Boolean).slice(0,4):[],foto:d.foto?String(d.foto):"",
+    art:d.buch==="kochen"?"topf":"kuchen",
+    gruppen:(Array.isArray(d.gruppen)?d.gruppen:[]).map(g=>({n:String(g.n||"Zutaten"),z:(Array.isArray(g.z)?g.z:[]).map(z=>[typeof z[0]==="number"&&isFinite(z[0])?z[0]:null,String(z[1]||""),String(z[2]||"")])})),
+    schritte:(Array.isArray(d.schritte)?d.schritte:[]).map(s=>({s:s.s?String(s.s):"",t:String(s.t||""),tm:Array.isArray(s.tm)&&s.tm.length?s.tm.map(String):null})),
+    tipp:d.tipp?String(d.tipp):""};
+}
+const status=document.getElementById("status");
+function zeige(msg,warn){status.textContent=msg;status.className="status"+(warn?" warn":"");status.hidden=!msg}
+async function laden(){
+  if(!cfg)return;
+  try{
+    const rows=await sb("/rest/v1/recipes?select=id,data&order=created_at.asc");
+    R.splice(BASE);rows.forEach(r=>R.push(norm(r.data||{},r.id)));
+    try{const s=await sb("/rest/v1/settings?select=key,value");const k=(s||[]).find(x=>x.key==="anthropic_key");const m=(s||[]).find(x=>x.key==="model");if(k&&k.value){aiKey=k.value}if(m&&m.value){aiModel=m.value}saveCfg()}catch(e){}
+    zeige("");zaehlen();const hh=location.hash.slice(1);if(!(hh==="neu"||hh==="einstellungen"||hh.startsWith("bearbeiten-")))route(true);
+  }catch(e){zeige("Eigene Rezepte konnten nicht geladen werden – Internet oder Einstellungen prüfen.",true)}
+}
+async function fotoHoch(blob){
+  const name=Date.now()+"-"+Math.random().toString(36).slice(2,8)+".jpg";
+  await sb("/storage/v1/object/fotos/"+name,{method:"POST",headers:{"Content-Type":"image/jpeg","x-upsert":"true"},body:blob});
+  return cfg.url.replace(/\/+$/,"")+"/storage/v1/object/public/fotos/"+name;
+}
+
+/* ---------- Bilder verkleinern / zuschneiden ---------- */
+function ladeBild(file){return new Promise((ok,err)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>err(new Error("Bild konnte nicht gelesen werden"));i.src=u})}
+function zuJpeg(img,max,box,q){
+  const sx=box?box[0]*img.naturalWidth:0,sy=box?box[1]*img.naturalHeight:0;
+  const sw=box?(box[2]-box[0])*img.naturalWidth:img.naturalWidth,sh=box?(box[3]-box[1])*img.naturalHeight:img.naturalHeight;
+  const f=Math.min(1,max/Math.max(sw,sh));const c=document.createElement("canvas");c.width=Math.round(sw*f);c.height=Math.round(sh*f);
+  c.getContext("2d").drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+  return new Promise(ok=>c.toBlob(b=>ok(b),"image/jpeg",q||.84));
+}
+const zuB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.readAsDataURL(b)});
+
+/* ---------- Text <-> Rezept ---------- */
+const zahl=n=>String(+n.toFixed(2)).replace(".",",");
+function zutatenText(gr){const one=gr.length===1&&gr[0].n==="Zutaten";return gr.map(g=>(one?"":"# "+g.n+"\n")+g.z.map(z=>(z[0]!=null?zahl(z[0])+" ":"")+(z[1]?z[1]+" ":"")+z[2]).join("\n")).join("\n\n")}
+function schritteText(st){return st.map(s=>(s.s?"# "+s.s+"\n":"")+s.t+(s.tm&&s.tm.length?" ["+s.tm.join(" | ")+"]":"")).join("\n")}
+const EINH="g|kg|mg|ml|cl|dl|l|EL|TL|Pck\\.?|Päck\\.?|Prise|Prisen|Becher|Glas|Tube|Dose|Dosen|Bund|Handvoll|Hände|Scheiben|Scheibe|Stück|Stk\\.?|Tasse|Tassen|Zehe|Zehen|Btl\\.?";
+const ZRE=new RegExp("^(\\d+(?:[.,]\\d+)?|\\d+\\/\\d+|½|¼|¾|\\d+\\s?½)\\s*("+EINH+")?\\s+(.+)$","i");
+function parseMenge(s){s=s.replace(/\s/g,"");if(s==="½")return .5;if(s==="¼")return .25;if(s==="¾")return .75;if(/½$/.test(s))return parseFloat(s)+.5;if(s.includes("/")){const[a,b]=s.split("/");return +a/+b}return parseFloat(s.replace(",","."))}
+function parseZutaten(txt){const gr=[];let cur=null;
+  txt.split("\n").map(l=>l.trim()).forEach(l=>{if(!l)return;
+    if(/^#/.test(l)){cur={n:l.replace(/^#+\s*/,"")||"Zutaten",z:[]};gr.push(cur);return}
+    if(!cur){cur={n:"Zutaten",z:[]};gr.push(cur)}
+    l=l.replace(/^[-*•]\s*/,"");const m=l.match(ZRE);
+    if(m)cur.z.push([parseMenge(m[1]),m[2]||"",m[3]]);else cur.z.push([null,"",l]);});
+  return gr.filter(g=>g.z.length)}
+function parseSchritte(txt){const out=[];let sec="";
+  txt.split("\n").map(l=>l.trim()).forEach(l=>{if(!l)return;
+    if(/^#/.test(l)){sec=l.replace(/^#+\s*/,"");return}
+    l=l.replace(/^(\d+[.)]|[-*•])\s*/,"");let tm=null;const m=l.match(/\[([^\]]+)\]\s*$/);
+    if(m){tm=m[1].split("|").map(x=>x.trim()).filter(Boolean);l=l.slice(0,m.index).trim()}
+    out.push({s:sec,t:l,tm});sec="";});
+  return out}
+
+/* ---------- KI: Rezept aus Fotos ---------- */
+const KI_PROMPT=`Du bekommst ein oder mehrere Bilder zu EINEM Rezept (z. B. Screenshots, Fotos aus Kochbüchern, handschriftliche Zettel, Packungsrückseiten, Fotos vom fertigen Gericht). Lies das Rezept aus und antworte NUR mit einem JSON-Objekt, ohne Markdown, in genau diesem Schema:
+{"buch":"backen" oder "kochen","titel":"kurzer Titel","kurz":"ein appetitlicher Satz","tags":["bis zu 3 kurze Marker wie Portionen, Form, Zeit"],
+"gruppen":[{"n":"Gruppenname, z. B. Teig, Soße oder Zutaten","z":[[Menge als Zahl oder null,"Einheit oder leer","Zutat"]]}],
+"schritte":[{"s":"optionaler Abschnittstitel nur beim ersten Schritt eines Abschnitts, sonst leer","t":"Arbeitsschritt","tm":["Marker wie 180 °C, 30 Min., Stufe 2"]}],
+"tipp":"optionaler Tipp oder leer",
+"foto":{"index":Index des Bildes (ab 0), das das FERTIGE GERICHT am schönsten zeigt, oder null,"box":[x0,y0,x1,y1] Ausschnitt als Anteile 0-1, der nur das Gericht zeigt und Text-Einblendungen, Logos, Menüs und Ränder weglässt}}
+Regeln: Deutsch. Mengen als Dezimalzahl (½ = 0.5). Einheiten kurz: g, kg, ml, l, EL, TL, Pck., Prise, Becher, Stück, Dose. Zutaten ohne Menge: Menge null. Schritte klar und knapp in eigenen Worten, Reihenfolge wie im Original, keine Mengen weglassen. Erfinde nichts, was nicht auf den Bildern steht – fehlt etwas Wichtiges, schreib es in "tipp". "buch" ist "backen" für Kuchen, Gebäck, Desserts, Brot, sonst "kochen".`;
+async function kiAuslesen(files){
+  if(!aiKey)throw new Error("Es ist noch kein KI-Schlüssel eingetragen (Einstellungen).");
+  const imgs=[];for(const f of files){const im=await ladeBild(f);imgs.push(im)}
+  const content=[];
+  for(let i=0;i<imgs.length;i++){const b=await zuJpeg(imgs[i],1568,null,.85);content.push({type:"text",text:"Bild "+i+":"});content.push({type:"image",source:{type:"base64",media_type:"image/jpeg",data:await zuB64(b)}})}
+  content.push({type:"text",text:KI_PROMPT});
+  const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":aiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:aiModel,max_tokens:4000,messages:[{role:"user",content}]})});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error("KI-Fehler "+res.status+": "+((j.error&&j.error.message)||"unbekannt"));
+  const txt=(j.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("");
+  const a=txt.indexOf("{"),b=txt.lastIndexOf("}");if(a<0||b<a)throw new Error("Die KI hat kein Rezept erkannt.");
+  const d=JSON.parse(txt.slice(a,b+1));
+  let foto=null;const fi=d.foto&&Number.isInteger(d.foto.index)?d.foto.index:null;
+  if(fi!=null&&imgs[fi]){let bx=Array.isArray(d.foto.box)&&d.foto.box.length===4?d.foto.box.map(Number):null;
+    if(bx&&!(bx[0]>=0&&bx[1]>=0&&bx[2]<=1&&bx[3]<=1&&bx[2]-bx[0]>.1&&bx[3]-bx[1]>.1))bx=null;
+    foto=await zuJpeg(imgs[fi],1200,bx,.84)}
+  return {d,foto};
+}
+
+/* ---------- Editor ---------- */
+let neuFoto=null,fotoWeg=false;
+function editor(r){
+  neuFoto=null;fotoWeg=false;const e=r||{buch:document.body.dataset.buch||"backen",titel:"",kurz:"",tags:[],gruppen:[],schritte:[],tipp:"",foto:""};
+  setTab(e.buch);
+  view.innerHTML=`<button class="back" id="zur">← zurück</button>
+  <div class="lh"><h2>${r?"Rezept bearbeiten":"Neues Rezept"}</h2></div>
+  ${r?"":`<section class="ki"><div><h3>✨ Mit KI aus Fotos</h3><p>Screenshots, Fotos aus dem Kochbuch, Zettel oder Packung hochladen – gern auch ein Foto vom fertigen Gericht. Die KI füllt alles unten aus, du kannst danach noch korrigieren.</p></div>
+    <label class="btn soft file">Fotos auswählen<input type="file" id="kiFiles" accept="image/*" multiple hidden></label>
+    <div class="thumbs" id="kiThumbs"></div>
+    <button class="btn" id="kiGo" disabled>Rezept auslesen</button><p class="msg" id="kiMsg" role="status"></p></section>`}
+  <form class="form" id="fr" novalidate>
+    <div class="row"><span class="lab">Buch</span><div class="seg" id="fb">${["backen","kochen"].map(b=>`<button type="button" data-b="${b}" aria-pressed="${e.buch===b}">${BUCH[b]}</button>`).join("")}</div></div>
+    <label class="fld"><span class="lab">Titel *</span><input id="fTitel" required value="${esc(e.titel)}" placeholder="z. B. Omas Apfelkuchen"></label>
+    <label class="fld"><span class="lab">Kurzbeschreibung</span><input id="fKurz" value="${esc(e.kurz)}" placeholder="Ein Satz, der Lust macht"></label>
+    <label class="fld"><span class="lab">Marker <small>(mit Komma trennen)</small></span><input id="fTags" value="${esc(e.tags.join(", "))}" placeholder="4 Portionen, 30 Min., Springform"></label>
+    <div class="fld"><span class="lab">Foto vom Gericht</span><div class="fotobox"><div class="art" id="fPrev">${e.foto?`<img class="foto" src="${esc(e.foto)}" alt="">`:`<span>Noch kein Foto</span>`}</div>
+      <div class="fbtns"><label class="btn soft file">Foto wählen<input type="file" id="fFoto" accept="image/*" hidden></label><button type="button" class="btn ghost" id="fFotoWeg">Entfernen</button></div></div></div>
+    <label class="fld"><span class="lab">Zutaten *</span><textarea id="fZut" rows="9" placeholder="# Teig&#10;200 g Mehl&#10;2 Eier&#10;1 Prise Salz">${esc(zutatenText(e.gruppen))}</textarea><small class="help">Eine Zutat pro Zeile, Menge vorne. Mit „# Name“ startest du eine neue Gruppe.</small></label>
+    <label class="fld"><span class="lab">Zubereitung *</span><textarea id="fSchr" rows="9" placeholder="# Teig&#10;Butter und Zucker schaumig rühren.&#10;Im Ofen backen. [180 °C | 30 Min.]">${esc(schritteText(e.schritte))}</textarea><small class="help">Ein Schritt pro Zeile. „# Name“ = neuer Abschnitt. Zeit/Temperatur in [eckigen Klammern | getrennt] werden zu Markern.</small></label>
+    <label class="fld"><span class="lab">Tipp</span><textarea id="fTipp" rows="2">${esc(e.tipp)}</textarea></label>
+    <p class="msg" id="fMsg" role="status"></p>
+    <div class="actions"><button class="btn" id="fSave" type="submit">Speichern</button>${r?`<button type="button" class="btn danger" id="fDel">Löschen</button>`:""}</div>
+  </form>`;
+  const $=id=>document.getElementById(id);
+  $("zur").onclick=()=>history.length>1?history.back():go(e.buch);
+  let buch=e.buch;
+  $("fb").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;buch=b.dataset.b;setTab(buch);$("fb").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+  const zeigFoto=blob=>{$("fPrev").innerHTML="";if(blob){const i=document.createElement("img");i.className="foto";i.alt="";i.src=URL.createObjectURL(blob);$("fPrev").append(i)}else{const s=document.createElement("span");s.textContent="Noch kein Foto";$("fPrev").append(s)}};
+  $("fFoto").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;neuFoto=await zuJpeg(await ladeBild(f),1200,null,.84);fotoWeg=false;zeigFoto(neuFoto)};
+  $("fFotoWeg").onclick=()=>{neuFoto=null;fotoWeg=true;zeigFoto(null)};
+  if(!r){
+    let files=[];
+    $("kiFiles").onchange=ev=>{files=[...ev.target.files].slice(0,6);$("kiThumbs").innerHTML="";files.forEach(f=>{const i=document.createElement("img");i.src=URL.createObjectURL(f);i.alt="";$("kiThumbs").append(i)});$("kiGo").disabled=!files.length;$("kiMsg").textContent=files.length?files.length+(files.length===1?" Bild":" Bilder")+" bereit.":""};
+    $("kiGo").onclick=async()=>{
+      if(!aiKey){$("kiMsg").textContent="Erst in den Einstellungen (Zahnrad oben) den KI-Schlüssel eintragen.";return}
+      $("kiGo").disabled=true;$("kiGo").textContent="KI liest …";$("kiMsg").textContent="Das dauert meist 10–30 Sekunden.";
+      try{const {d,foto}=await kiAuslesen(files);const n=norm(d,"x");
+        buch=n.buch;setTab(buch);$("fb").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===buch));
+        $("fTitel").value=n.titel;$("fKurz").value=n.kurz;$("fTags").value=n.tags.join(", ");$("fZut").value=zutatenText(n.gruppen);$("fSchr").value=schritteText(n.schritte);$("fTipp").value=n.tipp;
+        if(foto){neuFoto=foto;fotoWeg=false;zeigFoto(foto)}
+        $("kiMsg").textContent="Fertig! Bitte kurz drüberschauen und dann speichern."+(foto?"":" (Kein Foto vom fertigen Gericht erkannt.)");
+        $("fTitel").scrollIntoView({behavior:"smooth",block:"center"});
+      }catch(err){$("kiMsg").textContent=err.message}
+      $("kiGo").disabled=false;$("kiGo").textContent="Rezept auslesen";
+    };
+  }
+  $("fr").onsubmit=async ev=>{ev.preventDefault();
+    const d={buch,titel:$("fTitel").value.trim(),kurz:$("fKurz").value.trim(),tags:$("fTags").value.split(",").map(s=>s.trim()).filter(Boolean),
+      gruppen:parseZutaten($("fZut").value),schritte:parseSchritte($("fSchr").value),tipp:$("fTipp").value.trim(),foto:fotoWeg?"":(e.foto||"")};
+    if(!d.titel||!d.gruppen.length||!d.schritte.length){$("fMsg").textContent="Bitte Titel, Zutaten und Zubereitung ausfüllen.";return}
+    if(!cfg){$("fMsg").textContent="Noch nicht mit der Datenbank verbunden – siehe Einstellungen.";return}
+    $("fSave").disabled=true;$("fMsg").textContent="Speichere …";
+    try{
+      if(neuFoto)d.foto=await fotoHoch(neuFoto);
+      d.schritte=d.schritte.map(s=>Object.assign({},s,{tm:s.tm||undefined}));
+      let id;
+      if(r){await sb("/rest/v1/recipes?id=eq."+encodeURIComponent(r._db),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:d})});id=r._db}
+      else{const rows=await sb("/rest/v1/recipes",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({data:d})});id=rows[0].id}
+      const n=norm(d,id);const i=R.findIndex(x=>x.id===n.id);if(i>=0)R[i]=n;else R.push(n);zaehlen();
+      history.replaceState(null,"","#"+n.id);route();
+    }catch(err){$("fMsg").textContent=err.message;$("fSave").disabled=false}
+  };
+  if(r){let sicher=false;$("fDel").onclick=async()=>{
+    if(!sicher){sicher=true;$("fDel").textContent="Wirklich löschen?";return}
+    try{await sb("/rest/v1/recipes?id=eq."+encodeURIComponent(r._db),{method:"DELETE"});R.splice(R.findIndex(x=>x.id===r.id),1);zaehlen();history.replaceState(null,"","#"+r.buch);route()}catch(err){$("fMsg").textContent=err.message}
+  }}
+}
+
+/* ---------- Einstellungen ---------- */
+function einstellungen(hinweis){
+  view.innerHTML=`<button class="back" id="zur">← zurück</button>
+  <div class="lh"><h2>Einstellungen</h2></div>
+  ${hinweis?`<p class="status warn">${esc(hinweis)}</p>`:""}
+  <form class="form" id="sf" novalidate>
+    <h3>Gemeinsame Rezepte (Supabase)</h3>
+    <label class="fld"><span class="lab">Projekt-URL</span><input id="sUrl" value="${esc(cfg?cfg.url:"")}" placeholder="https://xxxx.supabase.co" autocomplete="off"></label>
+    <label class="fld"><span class="lab">Anon / Publishable Key</span><input id="sKey" value="${esc(cfg?cfg.key:"")}" autocomplete="off"></label>
+    <h3>KI zum Auslesen von Fotos</h3>
+    <label class="fld"><span class="lab">Anthropic API-Schlüssel</span><input id="sAi" type="password" value="${esc(aiKey)}" placeholder="sk-ant-…" autocomplete="off"><small class="help">Wird in eurer Datenbank gespeichert, damit beide Handys ihn haben.</small></label>
+    <label class="fld"><span class="lab">KI-Modell</span><input id="sModel" value="${esc(aiModel)}"></label>
+    <p class="msg" id="sMsg" role="status"></p>
+    <div class="actions"><button class="btn" type="submit">Speichern &amp; testen</button><button class="btn soft" type="button" id="sLink">Link für weiteres Handy kopieren</button></div>
+    <p class="help" id="sLinkOut"></p>
+  </form>`;
+  const $=id=>document.getElementById(id);
+  $("zur").onclick=()=>go(document.body.dataset.buch||"backen");
+  $("sf").onsubmit=async ev=>{ev.preventDefault();
+    const url=$("sUrl").value.trim(),key=$("sKey").value.trim();
+    if(!/^https:\/\/[^\s]+$/.test(url)||!key){$("sMsg").textContent="Bitte URL und Key eintragen.";return}
+    cfg={url,key};aiKey=$("sAi").value.trim();aiModel=$("sModel").value.trim()||"claude-sonnet-5-5";saveCfg();$("sMsg").textContent="Teste Verbindung …";
+    try{await sb("/rest/v1/recipes?select=id&limit=1");
+      if(aiKey)await sb("/rest/v1/settings",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{key:"anthropic_key",value:aiKey},{key:"model",value:aiModel}])});
+      $("sMsg").textContent="Verbunden ✓";laden();
+    }catch(err){$("sMsg").textContent=err.message}
+  };
+  $("sLink").onclick=async()=>{if(!cfg){$("sMsg").textContent="Erst speichern.";return}
+    const link=location.origin+location.pathname+"#verbinden="+btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+    $("sLinkOut").textContent=link;try{await navigator.clipboard.writeText(link);$("sMsg").textContent="Link kopiert – auf dem anderen Handy öffnen."}catch(e){$("sMsg").textContent="Link unten markieren und kopieren."}};
 }
 
 /* ---------- Navigation ---------- */
 const tabs=[...document.querySelectorAll(".tab")];
 function setTab(b){tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.b===b));document.body.dataset.buch=b}
 function go(h){if(location.hash==="#"+h)route();else location.hash=h}
-function route(){
-  const h=location.hash.slice(1)||"backen";const q=document.getElementById("q").value;
-  const r=R.find(x=>x.id===h);
-  if(r){setTab(r.buch);rezept(r)}else{const b=BUCH[h]?h:"backen";setTab(b);liste(b,q)}
-  window.scrollTo({top:0});
+function route(still){
+  let h=location.hash.slice(1)||"backen";const q=document.getElementById("q").value;
+  if(h.startsWith("verbinden=")){try{cfg=JSON.parse(decodeURIComponent(escape(atob(h.slice(10)))));saveCfg();laden()}catch(e){}history.replaceState(null,"","#backen");h="backen"}
+  const fab=document.getElementById("fab");fab.hidden=h==="neu"||h==="einstellungen"||h.startsWith("bearbeiten-");
+  if(h==="neu"){if(!cfg)return einstellungen("Zum Speichern eigener Rezepte zuerst die Datenbank verbinden.");editor(null)}
+  else if(h==="einstellungen")einstellungen();
+  else if(h.startsWith("bearbeiten-")){const r=R.find(x=>x.id===h.slice(11));if(r&&r._db)editor(r);else go("backen")}
+  else{const r=R.find(x=>x.id===h);
+    if(r){setTab(r.buch);rezept(r)}else{const b=BUCH[h]?h:(document.body.dataset.buch||"backen");setTab(b);liste(b,q)}}
+  if(still!==true)window.scrollTo({top:0});
 }
-["kochen","backen"].forEach(b=>{const n=R.filter(r=>r.buch===b).length;document.getElementById("n-"+b).textContent=n?n+(n===1?" Rezept":" Rezepte"):"bald gefüllt"});
+function zaehlen(){["kochen","backen"].forEach(b=>{const n=R.filter(r=>r.buch===b).length;document.getElementById("n-"+b).textContent=n?n+(n===1?" Rezept":" Rezepte"):"bald gefüllt"})}
+zaehlen();
 tabs.forEach(t=>t.onclick=()=>{document.getElementById("q").value="";faktor=1;go(t.dataset.b)});
 document.getElementById("home").onclick=()=>{document.getElementById("q").value="";go("backen")};
+document.getElementById("fab").onclick=()=>go("neu");
+document.getElementById("gear").onclick=()=>go("einstellungen");
 view.addEventListener("click",e=>{const c=e.target.closest(".rc");if(c){faktor=1;go(c.dataset.id)}});
-document.getElementById("q").addEventListener("input",e=>{const v=e.target.value;const h=location.hash.slice(1);const b=R.find(x=>x.id===h)?.buch||(BUCH[h]?h:"backen");setTab(b);liste(b,v)});
-window.addEventListener("hashchange",route);
+document.getElementById("q").addEventListener("input",e=>{const v=e.target.value;const h=location.hash.slice(1);const b=R.find(x=>x.id===h)?.buch||(BUCH[h]?h:(document.body.dataset.buch||"backen"));setTab(b);liste(b,v)});
+window.addEventListener("hashchange",()=>route());
 route();
+laden();
 }
 </script>
 </body>
