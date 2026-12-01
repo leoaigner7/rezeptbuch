@@ -5,6 +5,8 @@ create table if not exists recipes (
   data jsonb not null
 );
 create table if not exists settings (key text primary key, value text);
+grant usage on schema public to anon;
+grant select, insert, update, delete on recipes, settings to anon;
 alter table recipes enable row level security;
 alter table settings enable row level security;
 create policy "rezepte_alle" on recipes for all to anon using (true) with check (true);
