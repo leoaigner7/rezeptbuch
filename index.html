@@ -135,6 +135,9 @@ ol.st p{margin:6px 0 0;max-width:62ch}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 main{padding-bottom:110px}
 footer{padding-bottom:100px}
+.crop{position:fixed;inset:0;z-index:50;background:rgba(15,8,15,.82);display:grid;place-items:center;padding:16px;overflow:auto}
+.cropbox{background:var(--card);color:var(--ink);border-radius:28px;padding:20px;width:min(640px,100%);display:grid;gap:12px}
+.cropbox h3{font-size:24px}.cropstage{display:grid;place-items:center;min-width:0}.cropstage canvas{touch-action:none;border-radius:12px;max-width:100%}
 footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.ing{position:static}}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;transform:none}.tab{padding:10px 12px;gap:10px}.tab small{display:none}.tab b{font-size:19px}.tab .ic{width:42px;height:42px;border-radius:14px}.seg button{padding:0 11px}.controls>span{display:none}.tools{flex:1 1 100%}.logo{width:52px;height:52px}}
@@ -573,14 +576,76 @@ async function kiAuslesen(files,onStatus){
   let foto=null;const fi=d.foto&&Number.isInteger(d.foto.index)?d.foto.index:null;
   if(fi!=null&&imgs[fi]){let bx=Array.isArray(d.foto.box)&&d.foto.box.length===4?d.foto.box.map(Number):null;
     if(bx&&!(bx[0]>=0&&bx[1]>=0&&bx[2]<=1&&bx[3]<=1&&bx[2]-bx[0]>.1&&bx[3]-bx[1]>.1))bx=null;
-    foto=await zuJpeg(imgs[fi],1200,bx,.84)}
+    foto={img:imgs[fi],box:bx}}
   return {d,foto};
 }
 
+/* ---------- Zuschneiden ---------- */
+function zuschneiden(img,box0){
+  return new Promise(fertig=>{
+    const ov=document.createElement("div");ov.className="crop";
+    ov.innerHTML=`<div class="cropbox"><h3>Foto zuschneiden</h3><p class="help">Rahmen verschieben, an den Ecken größer oder kleiner ziehen.</p>
+      <div class="cropstage"><canvas></canvas></div>
+      <div class="actions"><button type="button" class="btn soft" data-a="rot">↻ Drehen</button><button type="button" class="btn ghost" data-a="ab">Abbrechen</button><button type="button" class="btn" data-a="ok">Übernehmen</button></div></div>`;
+    document.body.append(ov);document.body.style.overflow="hidden";
+    const cv=ov.querySelector("canvas"),ctx=cv.getContext("2d"),A=4/3;
+    let rot=0,src,W,H,b;
+    function quelle(){
+      const sw=img.naturalWidth,sh=img.naturalHeight,f=Math.min(1,2000/Math.max(sw,sh));
+      const w=Math.round(sw*f),h=Math.round(sh*f);src=document.createElement("canvas");
+      const q=rot%2?[h,w]:[w,h];src.width=q[0];src.height=q[1];const c=src.getContext("2d");
+      c.translate(q[0]/2,q[1]/2);c.rotate(rot*Math.PI/2);c.drawImage(img,-w/2,-h/2,w,h);
+    }
+    function layout(init){
+      const st=ov.querySelector(".cropstage");const maxW=st.clientWidth,maxH=Math.min(window.innerHeight*.58,640);
+      const f=Math.min(maxW/src.width,maxH/src.height);W=Math.round(src.width*f);H=Math.round(src.height*f);
+      const d=window.devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(d,0,0,d,0,0);
+      let w,h,x,y;
+      if(init&&box0){const cx=(box0[0]+box0[2])/2*W,cy=(box0[1]+box0[3])/2*H;w=(box0[2]-box0[0])*W;h=(box0[3]-box0[1])*H;
+        if(w/h>A)h=w/A;else w=h*A;x=cx-w/2;y=cy-h/2}
+      else{w=Math.min(W,H*A)*.9;h=w/A;x=(W-w)/2;y=(H-h)/2}
+      b=fit({x,y,w,h});zeichne();
+    }
+    function fit(r){let{w,h}=r;if(w>W){w=W;h=w/A}if(h>H){h=H;w=h*A}w=Math.max(w,Math.min(70,W));h=w/A;
+      return{x:Math.min(Math.max(0,r.x),W-w),y:Math.min(Math.max(0,r.y),H-h),w,h}}
+    function zeichne(){
+      ctx.clearRect(0,0,W,H);ctx.drawImage(src,0,0,W,H);
+      ctx.fillStyle="rgba(20,10,20,.6)";ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(b.x,b.y+b.h,b.w,-b.h);ctx.fill("evenodd");
+      ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.strokeRect(b.x,b.y,b.w,b.h);
+      ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=1;ctx.beginPath();
+      for(let i=1;i<3;i++){ctx.moveTo(b.x+b.w*i/3,b.y);ctx.lineTo(b.x+b.w*i/3,b.y+b.h);ctx.moveTo(b.x,b.y+b.h*i/3);ctx.lineTo(b.x+b.w,b.y+b.h*i/3)}ctx.stroke();
+      ctx.fillStyle="#fff";[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]].forEach(([px,py])=>{ctx.beginPath();ctx.arc(px,py,9,0,7);ctx.fill()});
+    }
+    let drag=null;
+    const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+    cv.addEventListener("pointerdown",e=>{const p=pos(e);cv.setPointerCapture(e.pointerId);
+      const ecken=[[b.x,b.y,b.x+b.w,b.y+b.h],[b.x+b.w,b.y,b.x,b.y+b.h],[b.x,b.y+b.h,b.x+b.w,b.y],[b.x+b.w,b.y+b.h,b.x,b.y]];
+      const k=ecken.find(c=>Math.hypot(p.x-c[0],p.y-c[1])<30);
+      if(k)drag={m:"size",ax:k[2],ay:k[3]};else if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h)drag={m:"move",dx:p.x-b.x,dy:p.y-b.y};else drag=null;e.preventDefault()});
+    cv.addEventListener("pointermove",e=>{if(!drag)return;const p=pos(e);
+      if(drag.m==="move"){b=fit({x:p.x-drag.dx,y:p.y-drag.dy,w:b.w,h:b.h})}
+      else{const sx=p.x<drag.ax?-1:1,sy=p.y<drag.ay?-1:1;
+        let w=Math.max(Math.abs(p.x-drag.ax),Math.abs(p.y-drag.ay)*A,70);
+        const maxW=Math.min(sx<0?drag.ax:W-drag.ax,(sy<0?drag.ay:H-drag.ay)*A);w=Math.min(w,maxW);const h=w/A;
+        b={x:sx<0?drag.ax-w:drag.ax,y:sy<0?drag.ay-h:drag.ay,w,h}}
+      zeichne();e.preventDefault()});
+    const los=()=>{drag=null};cv.addEventListener("pointerup",los);cv.addEventListener("pointercancel",los);
+    const zu=v=>{ov.remove();document.body.style.overflow="";removeEventListener("resize",rs);fertig(v)};
+    const rs=()=>{const r={x:b.x/W,y:b.y/H,w:b.w/W};layout(false);b=fit({x:r.x*W,y:r.y*H,w:r.w*W,h:r.w*W/A});zeichne()};
+    addEventListener("resize",rs);
+    ov.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a)return;
+      if(a.dataset.a==="rot"){rot=(rot+1)%4;box0=null;quelle();layout(true)}
+      else if(a.dataset.a==="ab")zu(null);
+      else{const f=src.width/W,sw=b.w*f,sh=b.h*f,o=Math.min(1,1200/sw),c=document.createElement("canvas");c.width=Math.round(sw*o);c.height=Math.round(sh*o);
+        c.getContext("2d").drawImage(src,b.x*f,b.y*f,sw,sh,0,0,c.width,c.height);c.toBlob(bl=>zu(bl),"image/jpeg",.85)}});
+    quelle();requestAnimationFrame(()=>layout(true));
+  });
+}
+
 /* ---------- Editor ---------- */
-let neuFoto=null,fotoWeg=false;
+let neuFoto=null,fotoWeg=false,fotoQuelle=null;
 function editor(r){
-  neuFoto=null;fotoWeg=false;const e=r||{buch:document.body.dataset.buch||"backen",titel:"",kurz:"",tags:[],gruppen:[],schritte:[],tipp:"",foto:""};
+  neuFoto=null;fotoWeg=false;fotoQuelle=null;const e=r||{buch:document.body.dataset.buch||"backen",titel:"",kurz:"",tags:[],gruppen:[],schritte:[],tipp:"",foto:""};
   setTab(e.buch);
   view.innerHTML=`<button class="back" id="zur">← zurück</button>
   <div class="lh"><h2>${r?"Rezept bearbeiten":"Neues Rezept"}</h2></div>
@@ -594,7 +659,7 @@ function editor(r){
     <label class="fld"><span class="lab">Kurzbeschreibung</span><input id="fKurz" value="${esc(e.kurz)}" placeholder="Ein Satz, der Lust macht"></label>
     <label class="fld"><span class="lab">Marker <small>(mit Komma trennen)</small></span><input id="fTags" value="${esc(e.tags.join(", "))}" placeholder="4 Portionen, 30 Min., Springform"></label>
     <div class="fld"><span class="lab">Foto vom Gericht</span><div class="fotobox"><div class="art" id="fPrev">${e.foto?`<img class="foto" src="${esc(e.foto)}" alt="">`:`<span>Noch kein Foto</span>`}</div>
-      <div class="fbtns"><label class="btn soft file">Foto wählen<input type="file" id="fFoto" accept="image/*" hidden></label><button type="button" class="btn ghost" id="fFotoWeg">Entfernen</button></div></div></div>
+      <div class="fbtns"><label class="btn soft file">Foto wählen<input type="file" id="fFoto" accept="image/*" hidden></label><button type="button" class="btn ghost" id="fCrop">✂ Zuschneiden</button><button type="button" class="btn ghost" id="fFotoWeg">Entfernen</button></div></div></div>
     <label class="fld"><span class="lab">Zutaten *</span><textarea id="fZut" rows="9" placeholder="# Teig&#10;200 g Mehl&#10;2 Eier&#10;1 Prise Salz">${esc(zutatenText(e.gruppen))}</textarea><small class="help">Eine Zutat pro Zeile, Menge vorne. Mit „# Name“ startest du eine neue Gruppe.</small></label>
     <label class="fld"><span class="lab">Zubereitung *</span><textarea id="fSchr" rows="9" placeholder="# Teig&#10;Butter und Zucker schaumig rühren.&#10;Im Ofen backen. [180 °C | 30 Min.]">${esc(schritteText(e.schritte))}</textarea><small class="help">Ein Schritt pro Zeile. „# Name“ = neuer Abschnitt. Zeit/Temperatur in [eckigen Klammern | getrennt] werden zu Markern.</small></label>
     <label class="fld"><span class="lab">Tipp</span><textarea id="fTipp" rows="2">${esc(e.tipp)}</textarea></label>
@@ -606,7 +671,12 @@ function editor(r){
   let buch=e.buch;
   $("fb").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;buch=b.dataset.b;setTab(buch);$("fb").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
   const zeigFoto=blob=>{$("fPrev").innerHTML="";if(blob){const i=document.createElement("img");i.className="foto";i.alt="";i.src=URL.createObjectURL(blob);$("fPrev").append(i)}else{const s=document.createElement("span");s.textContent="Noch kein Foto";$("fPrev").append(s)}};
-  $("fFoto").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;neuFoto=await zuJpeg(await ladeBild(f),1200,null,.84);fotoWeg=false;zeigFoto(neuFoto)};
+  const nimm=async(img,box)=>{const bl=await zuschneiden(img,box);if(bl){fotoQuelle=img;neuFoto=bl;fotoWeg=false;zeigFoto(bl)}return bl};
+  $("fFoto").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;try{await nimm(await ladeBild(f),null)}catch(err){$("fMsg").textContent=err.message}};
+  $("fCrop").onclick=async()=>{try{let img=fotoQuelle;
+    if(!img){const u=fotoWeg?"":(e.foto||"");if(!u){$("fMsg").textContent="Erst ein Foto wählen.";return}
+      img=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>no(new Error("Foto konnte nicht geladen werden."));i.src=u})}
+    await nimm(img,null)}catch(err){$("fMsg").textContent=err.message}};
   $("fFotoWeg").onclick=()=>{neuFoto=null;fotoWeg=true;zeigFoto(null)};
   if(!r){
     let files=[];
@@ -617,7 +687,7 @@ function editor(r){
       try{const {d,foto}=await kiAuslesen(files,t=>$("kiMsg").textContent=t);const n=norm(d,"x");
         buch=n.buch;setTab(buch);$("fb").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===buch));
         $("fTitel").value=n.titel;$("fKurz").value=n.kurz;$("fTags").value=n.tags.join(", ");$("fZut").value=zutatenText(n.gruppen);$("fSchr").value=schritteText(n.schritte);$("fTipp").value=n.tipp;
-        if(foto){neuFoto=foto;fotoWeg=false;zeigFoto(foto)}
+        if(foto){$("kiMsg").textContent="Jetzt noch den Ausschnitt fürs Foto bestätigen.";const bl=await nimm(foto.img,foto.box);if(!bl){neuFoto=await zuJpeg(foto.img,1200,foto.box,.84);fotoQuelle=foto.img;fotoWeg=false;zeigFoto(neuFoto)}}
         $("kiMsg").textContent="Fertig! Bitte kurz drüberschauen und dann speichern."+(foto?"":" (Kein Foto vom fertigen Gericht erkannt.)");
         $("fTitel").scrollIntoView({behavior:"smooth",block:"center"});
       }catch(err){$("kiMsg").textContent=err.message}
