@@ -126,7 +126,7 @@ ol.st p{margin:6px 0 0;max-width:62ch}
 .form{display:grid;gap:18px;max-width:760px}.form h3{font-size:22px;margin-top:8px}
 .fld{display:grid;gap:6px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .lab{font-weight:800}.lab small{font-weight:600;color:var(--soft)}
-.form input,.form textarea{width:100%;font-size:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;font-family:inherit}
+.form input,.form textarea,.form select{width:100%;font-size:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;font-family:inherit}
 .form input:focus,.form textarea:focus{outline:none;border-color:var(--acc)}
 .form textarea{resize:vertical;line-height:1.5}
 .help{color:var(--soft);font-size:13px;overflow-wrap:anywhere}
@@ -196,6 +196,11 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;transform:none}.tab{padding:10px 12px;gap:10px}.tab small{display:none}.tab b{font-size:19px}.tab .ic{width:42px;height:42px;border-radius:14px}.seg button{padding:0 11px}.controls>span{display:none}.tools{flex:1 1 100%}.logo{width:52px;height:52px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .vars{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}.vars span{font-weight:800;margin-right:2px}.vars button{font:inherit;font-weight:700;border:2px solid var(--acc);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer}.vars button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.kats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:-8px 0 14px;scrollbar-width:none}.kats::-webkit-scrollbar{display:none}
+.kats button{flex:none;font:inherit;font-weight:800;border:0;background:var(--acc2);color:inherit;border-radius:999px;padding:8px 16px;cursor:pointer}
+.kats button small{opacity:.6;font-weight:700;margin-left:2px}.kats button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.katsec+.katsec{margin-top:34px}.kath{font-size:24px;margin:0 0 14px;display:flex;align-items:center;gap:10px}.kath::after{content:"";flex:1;height:3px;border-radius:3px;background:var(--acc2)}
+.art{position:relative}.netz{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;line-height:1.4;background:rgba(0,0,0,.55);color:#fff;padding:2px 9px;border-radius:999px;pointer-events:none}
 </style>
 </head>
 <body data-buch="backen">
@@ -246,7 +251,7 @@ kuchen:`<svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="140"
 
 /* ---------- Rezepte ---------- */
 const R=[
-{id:"zimtschnecken",foto:"fotos/zimtschnecken.jpg",buch:"backen",titel:"Zimtschnecken mit Frischkäse-Frosting",
+{id:"zimtschnecken",kat:"Kleingebäck",foto:"fotos/zimtschnecken.jpg",buch:"backen",titel:"Zimtschnecken mit Frischkäse-Frosting",
  kurz:"Fluffige Hefeschnecken mit brauner Zimtbutter, warm bestrichen.",
  art:"zimt",tags:["Thermomix","Hefeteig","ca. 3 Std."],
  gruppen:[
@@ -268,7 +273,7 @@ const R=[
   {t:"Die Zimtschnecken direkt nach dem Backen mit dem Frosting bestreichen und am besten lauwarm genießen."}
  ],
  tipp:"Das Frosting kommt auf die noch heißen Schnecken – so schmilzt es leicht und zieht in die Rillen."},
-{id:"rotweinkuchen",buch:"backen",titel:"Rotweinkuchen",gruppe:"Rotweinkuchen",variante:"mit Rama & Schokostreuseln",
+{id:"rotweinkuchen",foto:"fotos/netz-rotweinkuchen.jpg",fotoNetz:true,kat:"Kuchen",buch:"backen",titel:"Rotweinkuchen",gruppe:"Rotweinkuchen",variante:"mit Rama & Schokostreuseln",
  kurz:"",
  art:"kasten",tags:[],orig:["orig/rotwein.jpg"],
  gruppen:[{n:"Zutaten",z:[[200,"g","Rama"],[200,"g","Zucker"],[4,"","Eier"],[1,"Päck.","Vanillezucker"],[250,"g","Mehl"],[1,"Päck.","Backpulver"],[1,"TL","Zimt"],[1,"TL","Kakao"],[100,"g","Schokostreusel"],[0.125,"l","Rotwein"]]}],
@@ -278,7 +283,7 @@ const R=[
   {t:"Mit Puderzucker bestreuen!"}
  ],
  tipp:""},
-{id:"joghurt-kuchenboden",buch:"backen",titel:"Joghurt-Kuchenboden",
+{id:"joghurt-kuchenboden",foto:"fotos/netz-joghurt-kuchenboden.jpg",fotoNetz:true,kat:"Teige & Böden",buch:"backen",titel:"Joghurt-Kuchenboden",
  kurz:"",
  art:"boden",tags:[],orig:["orig/joghurt.jpg"],
  gruppen:[{n:"Zutaten",z:[[1,"Becher","Joghurt ohne Geschmack"],[2,"Becher","Zucker"],[1,"Becher","Öl"],[3,"Becher","Mehl"],[3,"","Eier"],[1,"Päck.","Vanillezucker"],[1,"Päck.","Backpulver"]]}],
@@ -287,7 +292,7 @@ const R=[
   {t:"Je nach Form: 200 °C vorgeheizt, ca. 20–30 Min.",tm:["200 °C","20–30 Min."]}
  ],
  tipp:""},
-{id:"kaesekuchen",foto:"fotos/kaesekuchen.jpg",buch:"backen",titel:"Der beste Käsekuchen der Welt",
+{id:"kaesekuchen",kat:"Kuchen",foto:"fotos/kaesekuchen.jpg",buch:"backen",titel:"Der beste Käsekuchen der Welt",
  kurz:"Knuspriger Mürbeteigboden mit cremiger Vanille-Quarkmasse – der Klassiker.",
  art:"kaese",tags:["26er Springform","12 Stück","30 Min. + 1 Std. Backzeit"],
  gruppen:[
@@ -304,7 +309,7 @@ const R=[
   {t:"Ofen ausschalten, Tür öffnen und den Kuchen darin ca. 30 Minuten ruhen lassen. Dann herausnehmen und in der Form komplett auskühlen lassen.",tm:["30 Min. im Ofen ruhen"]}
  ],
  tipp:"Erst aus der Form lösen, wenn er ganz kalt ist – noch besser nach einer zusätzlichen Stunde im Kühlschrank, sonst bricht er. Abgedeckt im Kühlschrank hält er 3–4 Tage. Für mehr Frische etwas Zitronenabrieb in die Quarkmasse; als Topping passen Puderzucker, Erdbeeren oder Blaubeeren."},
-{id:"schoko-kirsch-kuchen",foto:"fotos/schoko-kirsch.jpg",buch:"backen",titel:"Saftiger Schoko-Kirsch-Kuchen vom Blech",
+{id:"schoko-kirsch-kuchen",kat:"Blechkuchen",foto:"fotos/schoko-kirsch.jpg",buch:"backen",titel:"Saftiger Schoko-Kirsch-Kuchen vom Blech",
  kurz:"Fast brownieartiger Schokoteig mit geschmolzener Schokolade und vielen Kirschen.",
  art:"blech",tags:["Blech 30 × 40 cm","15 Min. + 20–25 Min. Backzeit"],
  gruppen:[
@@ -321,7 +326,7 @@ const R=[
   {t:"Abkühlen lassen und nach Belieben mit Puderzucker bestäuben."}
  ],
  tipp:"Für eine Springform einfach die halbe Menge nehmen (Mengen-Regler auf ½×). 100 g Mehl durch gemahlene Mandeln oder Nüsse ersetzen macht ihn noch saftiger. Gut verpackt und kühl hält er 2–3 Tage und lässt sich auch einfrieren."},
-{id:"windbeuteltorte",foto:"fotos/windbeutel.jpg",buch:"backen",titel:"Windbeuteltorte mit Beeren",
+{id:"windbeuteltorte",kat:"Torten & Desserts",foto:"fotos/windbeutel.jpg",buch:"backen",titel:"Windbeuteltorte mit Beeren",
  kurz:"Kühlschranktorte mit TK-Windbeuteln, Schmand-Sahne-Creme und rotem Beerenguss.",
  art:"torte",tags:["25er Springform + Tortenring","12 Stücke","3–5 Std. kühlen"],
  gruppen:[
@@ -343,7 +348,7 @@ const R=[
   {t:"Mindestens 3–5 Stunden oder über Nacht kalt stellen, damit alles fest wird.",tm:["3–5 Std. oder über Nacht"]}
  ],
  tipp:"Lässt sich prima am Vortag machen. Statt Beeren gehen auch Kirschen. Für einen höheren Boden: 3 Eier, 150 g Zucker, 150 g Mehl."},
-{id:"paprika-puten-reis",foto:"fotos/puten-reis.jpg",buch:"kochen",titel:"Paprika-Puten-Reis",
+{id:"paprika-puten-reis",kat:"Hauptgerichte",foto:"fotos/puten-reis.jpg",buch:"kochen",titel:"Paprika-Puten-Reis",
  kurz:"Alles aus einem Topf: angebratene Pute mit Zwiebel, Paprika, Tomaten und Reis – ohne Knoblauch.",
  art:"topf",tags:["One Pot","ohne Knoblauch"],
  gruppen:[{n:"Zutaten",z:[[null,"","Putenfleisch"],[null,"","Öl zum Anbraten"],[null,"","Salz, Pfeffer, Paprikapulver"],[null,"","Zwiebel"],[null,"","Paprika"],[null,"","gestückelte Tomaten"],[null,"","Brühe"],[null,"","Reis"]]}],
@@ -355,7 +360,7 @@ const R=[
   {t:"Zum Schluss nach Geschmack nachwürzen – fertig."}
  ],
  tipp:"So wird’s bei uns gemacht: Knoblauch lassen wir weg. Die genauen Mengen kommen noch."},
-{id:"tortelloni-auflauf",buch:"kochen",titel:"Tortelloni-Auflauf",foto:"fotos/tortelloni.jpg",
+{id:"tortelloni-auflauf",foto:"fotos/netz-tortelloni-auflauf.jpg",fotoNetz:true,kat:"Aufläufe",buch:"kochen",titel:"Tortelloni-Auflauf",foto:"fotos/tortelloni.jpg",
  kurz:"Käse-Tortelloni ungekocht in Tomaten-Sahne-Soße, mit Mozzarella goldbraun überbacken.",
  art:"auflauf",tags:["Ofen 180 °C","Tortelloni ungekocht"],
  gruppen:[
@@ -373,7 +378,7 @@ const R=[
   {t:"Nach dem Backen kurz ziehen lassen – dann servieren."}
  ],
  tipp:"Die Tortelloni garen direkt in der Soße – deshalb nicht vorkochen und gut mit Soße bedecken."},
-{id:"tomaten-sahne-pasta",foto:"fotos/tomaten-sahne.jpg",buch:"kochen",titel:"Cremige Tomaten-Sahne-Pasta",
+{id:"tomaten-sahne-pasta",kat:"Pasta",foto:"fotos/tomaten-sahne.jpg",buch:"kochen",titel:"Cremige Tomaten-Sahne-Pasta",
  kurz:"Schnelle Pfannen-Pasta mit angebratenem Tomatenmark, Sahne, Kräutern und Käse – nach Stefano Zarrella.",
  art:"pastarot",tags:["1 Portion","schnell","Pfanne"],
  gruppen:[{n:"Zutaten",z:[[130,"g","Pasta"],[null,"","Olivenöl zum Anbraten"],[4,"EL","Tomatenmark"],[180,"ml","Sahne"],[null,"","italienische Kräuter"],[2,"Hände","Käse (gerieben)"],[null,"","Salz, Pfeffer, Paprika edelsüß"],[null,"","etwas Pastawasser"]]}],
@@ -385,7 +390,7 @@ const R=[
   {t:"Zum Schluss etwas Pastawasser einrühren, bis die Soße schön cremig ist."}
  ],
  tipp:"Das Pastawasser macht die Soße sämig – lieber schluckweise dazugeben."},
-{id:"bandnudeln-like-chicken",foto:"fotos/bandnudeln.jpg",buch:"kochen",titel:"Bandnudeln mit Like Chicken & Champignons",
+{id:"bandnudeln-like-chicken",kat:"Pasta",foto:"fotos/bandnudeln.jpg",buch:"kochen",titel:"Bandnudeln mit Like Chicken & Champignons",
  kurz:"Cremige Champignon-Sahne-Soße mit knusprigem veganem Like Chicken und frischen Kräutern.",
  art:"pasta",tags:["2 Portionen","Pfanne","vegetarisch"],
  gruppen:[
@@ -401,7 +406,7 @@ const R=[
   {t:"Bandnudeln und Like Chicken zurück in die Pfanne geben und gut vermengen."},
   {t:"Zum Schluss reichlich Petersilie und Schnittlauch darüber – fertig."}
  ]},
-{id:"zucchini-sahne-sosse",buch:"kochen",titel:"Zucchini-Sahne-Soße",
+{id:"zucchini-sahne-sosse",foto:"fotos/netz-zucchini-sahne-sosse.jpg",fotoNetz:true,kat:"Soßen & Dips",buch:"kochen",titel:"Zucchini-Sahne-Soße",
  kurz:"Hausrezept nach Gefühl: Zucchini angebraten, mit Sahne, Brühe und Scheiblettenkäse cremig gemacht.",
  art:"pasta",tags:["Hausrezept","nach Gefühl","schnell"],
  gruppen:[
@@ -418,7 +423,7 @@ const R=[
   {t:"Wer mag, noch etwas Schinken dazugeben – fertig. Mit den Nudeln mischen."}
  ],
  tipp:"Ein Rezept nach Gefühl – Sahne und Brühe einfach so lange dazugeben, bis es passt."},
-{id:"nudel-schinken-gratin",buch:"kochen",titel:"Nudel-Schinken-Gratin (Knorr Fix)",foto:"fotos/gratin.jpg",
+{id:"nudel-schinken-gratin",foto:"fotos/netz-nudel-schinken-gratin.jpg",fotoNetz:true,kat:"Aufläufe",buch:"kochen",titel:"Nudel-Schinken-Gratin (Knorr Fix)",foto:"fotos/gratin.jpg",
  kurz:"Ungekochte Nudeln mit Kochschinken in cremiger Soße, mit Käse überbacken – im Ofen oder Air Fryer.",
  art:"auflauf",tags:["2 Portionen","10 Min. + 30 Min. Backzeit","Knorr Fix"],
  gruppen:[{n:"Zutaten",z:[[1,"Btl.","Knorr Fix für Nudel-Schinken Gratin"],[125,"g","Nudeln, ungekocht"],[100,"g","Kochschinken, gewürfelt"],[400,"ml","kaltes Wasser"],[100,"ml","Kochsahne oder pflanzliche Kochcreme"],[50,"g","geriebener Käse"]]}],
@@ -429,7 +434,7 @@ const R=[
   {t:"Käse darüberstreuen und goldgelb backen.",tm:["200 °C","ca. 30 Min."]}
  ],
  tipp:"Im Air Fryer: erst ohne Käse 15 Min. bei 160 °C backen, dann Käse drüber und weitere 15 Min. goldbraun überbacken. Vegetarisch: Schinken gegen geräucherten Tofu oder Karotten tauschen."},
-{id:"nudelauflauf-vegetarisch",buch:"kochen",titel:"Vegetarischer Nudelauflauf",foto:"fotos/nudelauflauf.jpg",
+{id:"nudelauflauf-vegetarisch",foto:"fotos/netz-nudelauflauf-vegetarisch.jpg",fotoNetz:true,kat:"Aufläufe",buch:"kochen",titel:"Vegetarischer Nudelauflauf",foto:"fotos/nudelauflauf.jpg",
  kurz:"Schnell und einfach: Nudeln in Tomaten-Sahne-Soße mit Cherrytomaten, Mozzarella und Basilikum überbacken.",
  art:"auflauf",tags:["4 Personen","vegetarisch","25 Min. Backzeit"],
  gruppen:[
@@ -445,7 +450,7 @@ const R=[
   {t:"Backen, bis der Käse goldbraun ist, und direkt servieren.",tm:["180 °C Umluft","ca. 25 Min."]}
  ],
  tipp:"Schmeckt am besten direkt aus dem Ofen."},
-{id:"kirsch-mandel-schoko-muffins",foto:"fotos/muffins.jpg",buch:"backen",titel:"Kirsch-Mandel-Schoko-Muffins",
+{id:"kirsch-mandel-schoko-muffins",kat:"Kleingebäck",foto:"fotos/muffins.jpg",buch:"backen",titel:"Kirsch-Mandel-Schoko-Muffins",
  kurz:"Saftige Muffins mit Sauerkirschen, Mandeln und Schokoraspeln, oben in Kuvertüre getaucht.",
  art:"muffin",tags:["12 Stück","20 Min. + 25 Min. Backzeit"],
  gruppen:[
@@ -478,9 +483,12 @@ const fmt=(m,e)=>{if(m==null)return"";let v=m*faktor;
   else n=String(Math.round(v));
   return n+(e?" "+e:"")};
 const view=document.getElementById("view");
-const bild=r=>r.foto?`<img class="foto" src="${esc(r.foto)}" alt="${esc(r.titel)}" loading="lazy">`:(ART[r.art]||ART[r.buch==="backen"?"kuchen":"topf"]);
+const bild=r=>r.foto?`<img class="foto" src="${esc(r.foto)}" alt="${esc(r.titel)}" loading="lazy">${r.fotoNetz?`<span class="netz">Internet-Bild · wird ersetzt</span>`:""}`:(ART[r.art]||ART[r.buch==="backen"?"kuchen":"topf"]);
 
 /* ---------- Ansichten ---------- */
+const KATS={backen:["Kuchen","Blechkuchen","Torten & Desserts","Kleingebäck","Plätzchen","Teige & Böden"],kochen:["Pasta","Aufläufe","Pizza","Mehlspeisen","Suppen & Eintöpfe","Soßen & Dips","Hauptgerichte"]};
+const katVon=r=>KATS[r.buch].includes(r.kat)?r.kat:"Sonstiges";
+let katWahl={backen:"",kochen:""};
 const varianten=r=>r.gruppe?R.filter(x=>x.gruppe===r.gruppe&&x.buch===r.buch):[r];
 function buendeln(rs){const ges=new Set();return rs.filter(r=>{if(!r.gruppe)return true;const k=r.buch+"|"+r.gruppe;if(ges.has(k))return false;ges.add(k);return true})}
 function liste(buch,q){
@@ -492,7 +500,13 @@ function liste(buch,q){
   rs.sort((a,b)=>(favs.includes(b.id)-favs.includes(a.id))||gt(a).localeCompare(gt(b),"de"));
   const kopf=`<div class="lh"><h2>${ql?"Suche: „"+esc(q)+"“":(buch==="kochen"?"Herzhaftes & Leckeres":"Süßes aus dem Ofen")}</h2><span>${rs.length} ${rs.length===1?"Rezept":"Rezepte"}</span></div>`;
   if(!rs.length){view.innerHTML=kopf+`<div class="empty"><h3>${ql?"Nichts gefunden":"Hier kommt bald was Leckeres hin"}</h3><p>${ql?"Versuch es mit einer Zutat oder einem anderen Wort.":"Die ersten "+(buch==="kochen"?"Kochrezepte":"Backrezepte")+" sind schon in Planung."}</p></div>`;return}
-  view.innerHTML=kopf+`<div class="grid">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}"><div class="art">${bild(r)}</div>${favs.includes(r.id)?`<span class="heart" aria-label="Lieblingsrezept">♥</span>`:""}<div class="txt"><h3>${esc(gt(r))}</h3><p>${esc(r.kurz)}</p><div class="meta">${(ql?[BUCH[r.buch]]:[]).concat(varianten(r).length>1?[varianten(r).length+" Varianten"]:[]).concat(r.tags).map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div></div></button>`).join("")}</div>`;
+  const karte=r=>`<button class="rc" data-id="${esc(r.id)}"><div class="art">${bild(r)}</div>${favs.includes(r.id)?`<span class="heart" aria-label="Lieblingsrezept">♥</span>`:""}<div class="txt"><h3>${esc(gt(r))}</h3><p>${esc(r.kurz)}</p><div class="meta">${(ql?[BUCH[r.buch]]:[]).concat(varianten(r).length>1?[varianten(r).length+" Varianten"]:[]).concat(r.tags).map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div></div></button>`;
+  if(ql){view.innerHTML=kopf+`<div class="grid">${rs.map(karte).join("")}</div>`;return}
+  const reihe=KATS[buch].concat("Sonstiges").filter(k=>rs.some(r=>katVon(r)===k));
+  let w=katWahl[buch];if(w&&!reihe.includes(w))w=katWahl[buch]="";
+  const chips=`<div class="kats" id="kats"><button data-k="" aria-pressed="${!w}">Alle</button>${reihe.map(k=>`<button data-k="${esc(k)}" aria-pressed="${w===k}">${esc(k)} <small>${rs.filter(r=>katVon(r)===k).length}</small></button>`).join("")}</div>`;
+  view.innerHTML=kopf+chips+(w?[w]:reihe).map(k=>`<section class="katsec">${w?"":`<h3 class="kath">${esc(k)}</h3>`}<div class="grid">${rs.filter(r=>katVon(r)===k).map(karte).join("")}</div></section>`).join("");
+  document.getElementById("kats").onclick=e=>{const b=e.target.closest("button");if(!b)return;katWahl[buch]=b.dataset.k;liste(buch,"")};
 }
 function rezept(r){
   const isFav=favs.includes(r.id);
@@ -500,7 +514,7 @@ function rezept(r){
   <div class="hero"><div><h2>${esc(r.titel)}</h2>${varianten(r).length>1?`<div class="vars" id="vars"><span>Variante:</span>${varianten(r).map((v,i)=>`<button data-v="${esc(v.id)}" aria-pressed="${v.id===r.id}">${esc(v.variante||"Variante "+(i+1))}</button>`).join("")}</div>`:""}<p class="lead">${esc(r.kurz)}</p><div class="meta">${r.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
   <div class="controls"><span style="font-weight:800">Menge</span><div class="seg" id="seg">${[.5,1,1.5,2].map(f=>`<button data-f="${f}" aria-pressed="${f===faktor}">${String(f).replace(".",",")}×</button>`).join("")}</div>
   <button class="fav" id="fav" aria-pressed="${isFav}">${isFav?"♥ Lieblingsrezept":"♡ Als Liebling merken"}</button>${r._db?`<button class="fav" id="edit">✎ Bearbeiten</button>`:""}</div>
-  <div class="acts"><button class="btn" id="aCook">${ico("play")} Kochmodus</button><button class="btn soft" id="aCart">${ico("cart")} Einkaufsliste</button><button class="btn soft" id="aPlan">${ico("cal")} Einplanen</button><button class="btn soft" id="aMagic">${ico("magic")} Umbauen</button><button class="btn ghost del" id="aDel">${ico("x")} Löschen</button></div><p class="msg" id="aMsg" role="status"></p></div>
+  <div class="acts"><button class="btn" id="aCook">${ico("play")} Kochmodus</button><button class="btn soft" id="aCart">${ico("cart")} Einkaufsliste</button><button class="btn soft" id="aPlan">${ico("cal")} Einplanen</button><button class="btn soft" id="aMagic">${ico("magic")} Umbauen</button><button class="btn soft" id="aShare">📤 Teilen</button><button class="btn ghost del" id="aDel">${ico("x")} Löschen</button></div><p class="msg" id="aMsg" role="status"></p></div>
   <div class="art">${bild(r)}</div></div>
   <div class="cols"><aside class="ing"><h3>Zutaten</h3>${r.gruppen.map(g=>`<h4>${esc(g.n)}</h4><ul>${g.z.map(z=>`<li><label><input type="checkbox"><span><span class="q">${esc(fmt(z[0],z[1]))}</span> ${esc(z[2])}</span></label></li>`).join("")}</ul>`).join("")}
   <p class="hint">Antippen zum Abhaken.</p></aside>
@@ -517,6 +531,13 @@ function rezept(r){
   document.getElementById("aCart").onclick=async()=>{await aufListe(r,faktor);document.getElementById("aMsg").innerHTML='Zutaten sind auf der <a href="#einkauf">Einkaufsliste</a> ✓'};
   document.getElementById("aPlan").onclick=()=>einplanen(r);
   document.getElementById("aMagic").onclick=()=>umbauen(r);
+  document.getElementById("aShare").onclick=async()=>{
+    const z=r.gruppen.map(g=>(r.gruppen.length>1?"\n"+g.n+":\n":"")+g.z.map(x=>"• "+(fmt(x[0],x[1])+" "+x[2]).trim()).join("\n")).join("\n");
+    let n=0;const s=r.schritte.map(x=>(x.s?"\n"+x.s+":\n":"")+(++n)+". "+x.t).join("\n");
+    const text=`*${r.titel}*${faktor!==1?" ("+String(faktor).replace(".",",")+"× Menge)":""}\n\n*Zutaten*\n${z}\n\n*Zubereitung*\n${s}`;
+    if(navigator.share){try{await navigator.share({title:r.titel,text});return}catch(e){if(e.name==="AbortError")return}}
+    window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+  };
   let sicher=false;const dl=document.getElementById("aDel");
   dl.onclick=async()=>{
     if(!sicher){sicher=true;dl.classList.add("warn");dl.innerHTML=ico("x")+" Wirklich löschen?";document.getElementById("aMsg").textContent=r._db?"Nochmal tippen – das Rezept wird für euch beide gelöscht.":"Nochmal tippen – das Rezept wird ausgeblendet (in den Einstellungen wiederherstellbar).";return}
@@ -548,7 +569,7 @@ function norm(d,id){
     art:d.buch==="kochen"?"topf":"kuchen",
     gruppen:(Array.isArray(d.gruppen)?d.gruppen:[]).map(g=>({n:String(g.n||"Zutaten"),z:(Array.isArray(g.z)?g.z:[]).map(z=>[typeof z[0]==="number"&&isFinite(z[0])?z[0]:null,String(z[1]||""),String(z[2]||"")])})),
     schritte:(Array.isArray(d.schritte)?d.schritte:[]).map(s=>({s:s.s?String(s.s):"",t:String(s.t||""),tm:Array.isArray(s.tm)&&s.tm.length?s.tm.map(String):null})),
-    tipp:d.tipp?String(d.tipp):"",gruppe:d.gruppe?String(d.gruppe):"",variante:d.variante?String(d.variante):""};
+    tipp:d.tipp?String(d.tipp):"",gruppe:d.gruppe?String(d.gruppe):"",variante:d.variante?String(d.variante):"",kat:d.kat?String(d.kat):"",fotoNetz:!!d.fotoNetz};
 }
 const status=document.getElementById("status");
 function zeige(msg,warn){status.textContent=msg;status.className="status"+(warn?" warn":"");status.hidden=!msg}
@@ -607,7 +628,7 @@ const KI_PROMPT=`Du bekommst ein oder mehrere Bilder zu EINEM Rezept (z. B. Scre
 "schritte":[{"s":"optionaler Abschnittstitel nur beim ersten Schritt eines Abschnitts, sonst leer","t":"Arbeitsschritt","tm":["Marker wie 180 °C, 30 Min., Stufe 2"]}],
 "tipp":"optionaler Tipp oder leer",
 "foto":{"index":Index des Bildes (ab 0), das das FERTIGE GERICHT am schönsten zeigt, oder null,"box":[x0,y0,x1,y1] Ausschnitt als Anteile 0-1, der nur das Gericht zeigt und Text-Einblendungen, Logos, Menüs und Ränder weglässt}}
-Regeln: Deutsch. Mengen als Dezimalzahl (½ = 0.5). Einheiten kurz: g, kg, ml, l, EL, TL, Pck., Prise, Becher, Stück, Dose. Zutaten ohne Menge: Menge null. Schritte klar und knapp in eigenen Worten, Reihenfolge wie im Original, keine Mengen weglassen. Erfinde nichts, was nicht auf den Bildern steht – fehlt etwas Wichtiges, schreib es in "tipp". "buch" ist "backen" für Kuchen, Gebäck, Desserts, Brot, sonst "kochen".`;
+Regeln: Deutsch. Mengen als Dezimalzahl (½ = 0.5). Einheiten kurz: g, kg, ml, l, EL, TL, Pck., Prise, Becher, Stück, Dose. Zutaten ohne Menge: Menge null. Schritte klar und knapp in eigenen Worten, Reihenfolge wie im Original, keine Mengen weglassen. Erfinde nichts, was nicht auf den Bildern steht – fehlt etwas Wichtiges, schreib es in "tipp". "buch" ist "backen" für Kuchen, Gebäck, Desserts, Brot, sonst "kochen". Zusätzlich Feld "kat": bei backen eins von ${KATS.backen.join(", ")}; bei kochen eins von ${KATS.kochen.join(", ")}.`;
 async function kiJson(content,onStatus){
   if(!aiKey)throw new Error("Es ist noch kein KI-Schlüssel eingetragen (Einstellungen).");
   let txt="";
@@ -731,6 +752,7 @@ function editor(r){
     <button class="btn" id="kiGo" disabled>Rezept auslesen</button><p class="msg" id="kiMsg" role="status"></p></section>`}
   <form class="form" id="fr" novalidate>
     <div class="row"><span class="lab">Buch</span><div class="seg" id="fb">${["backen","kochen"].map(b=>`<button type="button" data-b="${b}" aria-pressed="${e.buch===b}">${BUCH[b]}</button>`).join("")}</div></div>
+    <label class="fld"><span class="lab">Kategorie</span><select id="fKat"></select></label>
     <label class="fld"><span class="lab">Titel *</span><input id="fTitel" required value="${esc(e.titel)}" placeholder="z. B. Omas Apfelkuchen"></label>
     <label class="fld"><span class="lab">Kurzbeschreibung</span><input id="fKurz" value="${esc(e.kurz)}" placeholder="Ein Satz, der Lust macht"></label>
     <label class="fld"><span class="lab">Marker <small>(mit Komma trennen)</small></span><input id="fTags" value="${esc(e.tags.join(", "))}" placeholder="4 Portionen, 30 Min., Springform"></label>
@@ -745,7 +767,8 @@ function editor(r){
   const $=id=>document.getElementById(id);
   $("zur").onclick=()=>history.length>1?history.back():go(e.buch);
   let buch=e.buch;
-  $("fb").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;buch=b.dataset.b;setTab(buch);$("fb").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+  const katFuellen=v=>{$("fKat").innerHTML=KATS[buch].map(k=>`<option${k===v?" selected":""}>${esc(k)}</option>`).join("")+`<option value=""${KATS[buch].includes(v)?"":" selected"}>Sonstiges</option>`};katFuellen(e.kat||"");
+  $("fb").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;buch=b.dataset.b;setTab(buch);katFuellen($("fKat").value);$("fb").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
   const zeigFoto=blob=>{$("fPrev").innerHTML="";if(blob){const i=document.createElement("img");i.className="foto";i.alt="";i.src=URL.createObjectURL(blob);$("fPrev").append(i)}else{const s=document.createElement("span");s.textContent="Noch kein Foto";$("fPrev").append(s)}};
   const nimm=async(img,box)=>{const bl=await zuschneiden(img,box);if(bl){fotoQuelle=img;neuFoto=bl;fotoWeg=false;zeigFoto(bl)}return bl};
   $("fFoto").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;try{await nimm(await ladeBild(f),null)}catch(err){$("fMsg").textContent=err.message}};
@@ -774,6 +797,8 @@ function editor(r){
     const d={buch,titel:$("fTitel").value.trim(),kurz:$("fKurz").value.trim(),tags:$("fTags").value.split(",").map(s=>s.trim()).filter(Boolean),
       gruppen:parseZutaten($("fZut").value),schritte:parseSchritte($("fSchr").value),tipp:$("fTipp").value.trim(),foto:fotoWeg?"":(e.foto||"")};
     if(r&&r.gruppe){d.gruppe=r.gruppe;d.variante=r.variante||""}
+    if($("fKat").value)d.kat=$("fKat").value;
+    if(r&&r.fotoNetz&&d.foto&&!neuFoto)d.fotoNetz=true;
     if(!d.titel||!d.gruppen.length||!d.schritte.length){$("fMsg").textContent="Bitte Titel, Zutaten und Zubereitung ausfüllen.";return}
     if(!cfg){$("fMsg").textContent="Noch nicht mit der Datenbank verbunden – siehe Einstellungen.";return}
     $("fSave").disabled=true;$("fMsg").textContent="Speichere …";
@@ -808,10 +833,29 @@ function einstellungen(hinweis){
     <p class="msg" id="sMsg" role="status"></p>
     <div class="actions"><button class="btn" type="submit">Speichern &amp; testen</button><button class="btn soft" type="button" id="sLink">Link für weiteres Handy kopieren</button></div>
     <p class="help" id="sLinkOut"></p>
+    <h3>Sicherung</h3><p class="help">Speichert alle Rezepte (auch Einkaufsliste &amp; Wochenplan) als Datei aufs Gerät. Damit kann man alles wiederherstellen.</p>
+    <div class="actions"><button class="btn soft" type="button" id="sBak">💾 Alle Rezepte sichern</button><label class="btn ghost file">Sicherung einspielen<input type="file" id="sRest" accept=".json,application/json" hidden></label></div><p class="msg" id="bMsg" role="status"></p>
     ${(geteilt.versteckt||[]).length?`<h3>Gelöschte Grundrezepte</h3><p class="help">${(geteilt.versteckt||[]).map(id=>esc((ALLE.find(r=>r.id===id)||{titel:id}).titel)).join(", ")}</p><div class="actions"><button class="btn soft" type="button" id="sBack">Wiederherstellen</button></div>`:""}
   </form>`;
   const $=id=>document.getElementById(id);
   $("zur").onclick=()=>go(document.body.dataset.buch||"backen");
+  $("sBak").onclick=async()=>{$("bMsg").textContent="Hole Daten …";
+    try{const rows=cfg?await sb("/rest/v1/recipes?select=id,created_at,data&order=created_at.asc"):[];
+      const st=cfg?await sb("/rest/v1/settings?select=key,value"):[];
+      const out={app:"rezeptbuch",datum:new Date().toISOString(),rezepte:rows,einstellungen:(st||[]).filter(x=>x.key!=="anthropic_key"),grundrezepte_ausgeblendet:geteilt.versteckt||[]};
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
+      a.download="Rezeptbuch-Sicherung-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();
+      $("bMsg").textContent=`Gesichert: ${rows.length} eigene Rezepte ✓ (Datei im Download-Ordner)`;
+    }catch(err){$("bMsg").textContent=err.message}};
+  $("sRest").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
+    try{if(!cfg)throw new Error("Erst mit der Datenbank verbinden.");
+      const j=JSON.parse(await f.text());if(j.app!=="rezeptbuch"||!Array.isArray(j.rezepte))throw new Error("Das ist keine Rezeptbuch-Sicherung.");
+      const da=new Set(dbR.map(r=>r._db));const neu=j.rezepte.filter(r=>r.id&&r.data&&!da.has(r.id)).map(r=>({id:r.id,data:r.data}));
+      if(neu.length)await sb("/rest/v1/recipes",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates"},body:JSON.stringify(neu)});
+      const st=(j.einstellungen||[]).filter(x=>["einkauf","plan","versteckt"].includes(x.key));
+      if(st.length)await sb("/rest/v1/settings",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify(st)});
+      $("bMsg").textContent=neu.length?neu.length+" fehlende Rezepte wiederhergestellt ✓":"Alle Rezepte aus der Sicherung sind schon da ✓";laden();
+    }catch(err){$("bMsg").textContent=err.message}ev.target.value=""};
   $("sf").onsubmit=async ev=>{ev.preventDefault();
     const url=$("sUrl").value.trim(),key=$("sKey").value.trim();
     if(!/^https:\/\/[^\s]+$/.test(url)||!key){$("sMsg").textContent="Bitte URL und Key eintragen.";return}
