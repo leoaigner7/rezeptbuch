@@ -228,6 +228,18 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 .wachbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:14px;border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;margin:0 0 14px;cursor:pointer;opacity:.6}
 .wachbtn[aria-pressed="true"]{opacity:1;border-color:var(--sun,#ffc93c);background:#fff6d6}.wachbtn[aria-pressed="false"] span::after{content:" (aus)"}
 .sec.abt{margin-top:18px}.linkbtn{border:0;background:none;color:var(--acc);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
+.gift.advent{background:radial-gradient(circle at 50% 30%,#3a4d8f,#141b3d 75%)}
+.flocke{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:#fff;animation:fallen linear infinite;pointer-events:none}
+@keyframes fallen{to{top:105%;margin-left:40px}}
+.tuerwrap{text-align:center;color:#fff;position:relative;z-index:1;padding:20px}.glead{font-size:18px;line-height:1.5;max-width:320px;margin:10px auto 0}
+.rahmen{position:relative;width:180px;height:220px;margin:0 auto;perspective:900px;border-radius:14px;background:#0c1230;box-shadow:inset 0 0 0 4px rgba(255,255,255,.15)}
+.dahinter{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;filter:drop-shadow(0 0 18px rgba(255,201,60,.8))}
+.tuer{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px;cursor:pointer;transform-origin:left center;transition:transform 1.1s cubic-bezier(.5,0,.3,1);
+  background:repeating-linear-gradient(135deg,#d62b4d 0 16px,#e8435f 16px 32px);box-shadow:0 0 0 4px #ffc93c inset,0 14px 30px -10px rgba(0,0,0,.6);display:grid;place-items:center;-webkit-tap-highlight-color:transparent;animation:hupf 2.4s ease-in-out infinite}
+.tuer.zu{position:relative;width:180px;height:220px;margin:0 auto 26px;cursor:default}
+.tnr{font-family:Fredoka,sans-serif;font-size:96px;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.2)}.schloss{position:absolute;bottom:14px;right:14px;font-size:28px}
+.knauf{position:absolute;right:16px;top:50%;width:14px;height:14px;border-radius:50%;background:#ffc93c;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.gift.offen .tnr,.gift.offen .knauf{opacity:0;transition:opacity .25s .2s}.gift.offen .tuer{transform:rotateY(-115deg);animation:none}
 </style>
 </head>
 <body data-buch="backen">
@@ -1179,6 +1191,24 @@ function kuehlschrank(){
 }
 
 /* ---------- Geschenk zum Auspacken ---------- */
+const TUER_AB=new Date(2026,11,23,0,0,0);
+function schnee(el,n){for(let i=0;i<n;i++){const s=document.createElement("i");s.className="flocke";s.style.cssText=`left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*14}s;opacity:${.4+Math.random()*.6};transform:scale(${.5+Math.random()})`;el.appendChild(s)}}
+function tuerZu(hash){
+  view.innerHTML="";const ov=document.createElement("div");ov.className="gift advent";
+  const tage=Math.ceil((TUER_AB-new Date())/864e5);
+  ov.innerHTML=`<div class="tuerwrap"><div class="tuer zu"><span class="tnr">23</span><span class="schloss">🔒</span></div>
+  <h2 class="gfor">Na, na, na … 🤫</h2><p class="glead">Dieses Türchen darf erst am <b>23. Dezember</b> aufgemacht werden.<br>Noch ${tage} ${tage===1?"Tag":"Tage"} Geduld!</p></div>`;
+  schnee(ov,40);document.body.appendChild(ov);document.body.style.overflow="hidden";
+}
+function tuerchen(){
+  const ov=document.createElement("div");ov.className="gift advent";
+  ov.innerHTML=`<div class="tuerwrap" id="tW"><p class="gfor">Türchen 23 ✨</p>
+    <div class="rahmen"><div class="dahinter">🎁</div><button class="tuer" id="tuer" aria-label="Türchen 23 öffnen"><span class="tnr">23</span><span class="knauf"></span></button></div>
+    <p class="ghint">Türchen aufmachen</p></div>`;
+  schnee(ov,45);document.body.appendChild(ov);document.body.style.overflow="hidden";
+  ov.querySelector("#tuer").onclick=()=>{try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}ov.classList.add("offen");
+    setTimeout(()=>{ov.classList.add("weg");setTimeout(()=>{ov.remove();auspacken()},450)},1300)};
+}
 const GESCHENK={an:"Für dich ❤️",text:"Unser eigenes Koch- & Backbuch – mit all den Familienrezepten, unseren Lieblingsgerichten und ganz viel Platz für alles, was wir noch zusammen kochen und backen."};
 function auspacken(){
   const ov=document.createElement("div");ov.className="gift";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Geschenk");
@@ -1205,7 +1235,9 @@ function go(h){if(location.hash==="#"+h)route();else location.hash=h}
 function route(still){
   if(imRezept){imRezept=false;if(!document.querySelector(".cook"))wachHalten(false)}
   let h=location.hash.slice(1)||"backen";const q=document.getElementById("q").value;
-  if(h.startsWith("geschenk=")){try{cfg=JSON.parse(decodeURIComponent(escape(atob(h.slice(9)))));saveCfg();laden()}catch(e){}history.replaceState(null,"","#backen");h="backen";auspacken()}
+  if(h.startsWith("geschenk=")){if(document.querySelector(".gift"))return;const [code,flag]=h.slice(9).split("!");
+    if(!flag&&new Date()<TUER_AB)return tuerZu(h);
+    try{cfg=JSON.parse(decodeURIComponent(escape(atob(code))));saveCfg();laden()}catch(e){}history.replaceState(null,"","#backen");h="backen";tuerchen()}
   if(h.startsWith("verbinden=")){try{cfg=JSON.parse(decodeURIComponent(escape(atob(h.slice(10)))));saveCfg();laden()}catch(e){}history.replaceState(null,"","#backen");h="backen"}
   const fab=document.getElementById("fab");fab.hidden=h==="neu"||h==="einstellungen"||h.startsWith("bearbeiten-");
   if(h==="neu"){if(!cfg)return einstellungen("Zum Speichern eigener Rezepte zuerst die Datenbank verbinden.");editor(null)}
