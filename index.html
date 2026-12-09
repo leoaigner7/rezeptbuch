@@ -221,7 +221,7 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 .bk-stage{opacity:0;position:relative;z-index:2;align-self:center;width:var(--bw,230px);height:calc(var(--bw,230px)*1.3);perspective:1600px}
 
 .bk-buch{position:absolute;inset:0;transform-style:preserve-3d}
-.bk-seiten{position:absolute;inset:4px -6px 4px 6px;border-radius:3px 10px 10px 3px;background:#f3e8d6;background-image:repeating-linear-gradient(90deg,transparent 0 2px,rgba(150,120,90,.18) 2px 3px);box-shadow:0 30px 50px -18px rgba(0,0,0,.8)}
+.bk-seiten{position:absolute;inset:4px -6px 4px 6px;border-radius:3px 10px 10px 3px;background:#f3e8d6;background-image:linear-gradient(90deg,#efe3cf,#f8f1e4);box-shadow:0 30px 50px -18px rgba(0,0,0,.8)}
 .bk-innen{position:absolute;inset:4px 0 4px 6px;border-radius:2px 8px 8px 2px;background:#fbf5ea;background-image:linear-gradient(90deg,rgba(0,0,0,.12),transparent 14%),radial-gradient(rgba(170,130,90,.07) 1px,transparent 1.4px);background-size:auto,7px 7px;display:grid;place-items:center;padding:7% 7% 7% 10%;box-sizing:border-box}
 .bk-hand{text-align:center;color:#5b2333}
 .bk-hand>*{opacity:0}
@@ -232,8 +232,7 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 .bk-cover{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
 .bk-front,.bk-rueck{position:absolute;inset:0;border-radius:4px 12px 12px 4px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bk-front{overflow:hidden;display:grid;place-items:center;
-  background:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.1) 12px,rgba(255,255,255,.12) 14px,transparent 18px),
-   repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),
+  background:linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.06) 10px,rgba(255,255,255,.08) 12px,transparent 16px),
    radial-gradient(ellipse at 40% 30%,#9a3048,#6e1428 70%,#5a0e1f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 30px 50px -18px rgba(0,0,0,.85)}
 .bk-praeg{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:11% 9%;border:1px solid rgba(231,190,110,.55);outline:1px solid rgba(231,190,110,.25);outline-offset:5px;margin-left:10px}
 .bk-unser{font-size:10px;font-weight:800;letter-spacing:.45em;padding-left:.45em;text-transform:uppercase;color:#e6c27d}
@@ -251,7 +250,7 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 .bk-papier::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,rgba(255,255,255,.12),transparent 40%,rgba(0,0,0,.12))}
 .bk-papier.l{clip-path:polygon(0 0,52% 0,48% 6%,53% 12%,47% 19%,52% 26%,48% 33%,53% 40%,47% 47%,52% 54%,48% 61%,53% 68%,47% 75%,52% 82%,48% 89%,53% 95%,50% 100%,0 100%)}
 .bk-papier.r{clip-path:polygon(52% 0,100% 0,100% 100%,50% 100%,53% 95%,48% 89%,52% 82%,47% 75%,53% 68%,48% 61%,52% 54%,47% 47%,53% 40%,48% 33%,52% 26%,47% 19%,53% 12%,48% 6%)}
-.bk-paket{overflow:hidden;border-radius:6px}
+.bk-paket{border-radius:6px}
 .bk-band{position:absolute;background:linear-gradient(90deg,#7d0c1f,#c42341 30%,#e0485f 45%,#b3142f 60%,#7d0c1f);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .bk-band.v{left:50%;top:0;bottom:0;width:calc(var(--bw)*.11);margin-left:calc(var(--bw)*-.055)}
 .bk-band.h{top:36%;left:0;right:0;height:calc(var(--bw)*.11);margin-top:calc(var(--bw)*-.055);background:linear-gradient(180deg,#7d0c1f,#c42341 30%,#e0485f 45%,#b3142f 60%,#7d0c1f)}
@@ -283,7 +282,20 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 .bk-geste.tipp{animation:g-tipp 1.8s ease-out infinite .4s}
 @keyframes g-tipp{0%{opacity:0;transform:scale(1.4)}25%{opacity:1;transform:scale(.8)}40%{transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
 .bk-papier{will-change:transform}
-.bk-paket{--riss:0}.bk-paket::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:calc(var(--riss)*70px);margin-left:calc(var(--riss)*-35px);background:radial-gradient(ellipse at center,rgba(60,10,20,.75),transparent 70%);pointer-events:none;z-index:1}
+.bk-paket{--riss:0}.bk-paket::after{display:none;content:"";position:absolute;left:50%;top:0;bottom:0;width:calc(var(--riss)*70px);margin-left:calc(var(--riss)*-35px);background:radial-gradient(ellipse at center,rgba(60,10,20,.75),transparent 70%);pointer-events:none;z-index:1}
+
+.bk-papier-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 26px 30px rgba(0,0,0,.6))}
+.bk-half{transform-box:fill-box;will-change:transform}.bk-half.l{transform-origin:0 100%}.bk-half.r{transform-origin:100% 100%}
+.bk-half .rand{stroke:#fbf3e6;stroke-width:.9;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:2.2px;filter:drop-shadow(0 0 1px rgba(80,40,10,.5))}
+.bk-schweif{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
+.bk-band{will-change:clip-path}
+.bk-griff{position:absolute;z-index:4;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;cursor:grab;touch-action:none}
+.bk-griff .bk-ring{left:50%;top:50%;bottom:auto;margin:-17px 0 0 -17px}
+.bk-geste.zieh{top:auto;left:auto;animation:g-zieh 2.2s cubic-bezier(.5,0,.3,1) infinite .6s}
+.bk-geste.reiss{animation:g-reiss 2.3s cubic-bezier(.5,0,.3,1) infinite .5s}
+@keyframes g-reiss{0%{opacity:0;transform:none}12%{opacity:1;transform:scale(.85)}62%{opacity:1;transform:translateY(calc(var(--bw)*.85)) scale(.85)}80%,100%{opacity:0;transform:translateY(calc(var(--bw)*.9))}}
+.bk-geste.tipp{left:82%!important;top:88%!important}
+.bk-zipfel,.bk-papier{display:none}
 html.gm{overscroll-behavior:none}
 
 </style>
@@ -1281,9 +1293,17 @@ function szene(gesperrt){
       </div>
     </div>
     <div class="bk-paket" id="bkPaket">
-      <div class="bk-papier l"></div><div class="bk-papier r"></div>
+      <svg class="bk-papier-svg" viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><defs>
+        <linearGradient id="bkKraft" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="130"><stop offset="0" stop-color="#d6ae80"/><stop offset=".55" stop-color="#bf9465"/><stop offset="1" stop-color="#a97c4f"/></linearGradient>
+        <pattern id="bkPunkte" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.25" cy="1.25" r=".42" fill="#fff" opacity=".8"/><circle cx="3.75" cy="3.75" r=".3" fill="#fff" opacity=".45"/></pattern>
+        <linearGradient id="bkLicht" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="130"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient></defs>
+        <g id="bkPL" class="bk-half l"><path class="f" d="M0 0 L50.5 0 L50.5 130 L0 130Z" fill="url(#bkKraft)"/><path class="f" d="M0 0 L50.5 0 L50.5 130 L0 130Z" fill="url(#bkPunkte)"/><path class="f" d="M0 0 L50.5 0 L50.5 130 L0 130Z" fill="url(#bkLicht)"/><polyline class="rand" fill="none"/></g>
+        <g id="bkPR" class="bk-half r"><path class="f" d="M49.5 0 L100 0 L100 130 L49.5 130Z" fill="url(#bkKraft)"/><path class="f" d="M49.5 0 L100 0 L100 130 L49.5 130Z" fill="url(#bkPunkte)"/><path class="f" d="M49.5 0 L100 0 L100 130 L49.5 130Z" fill="url(#bkLicht)"/><polyline class="rand" fill="none"/></g></svg>
       <div class="bk-band v" id="bkBandV"></div><div class="bk-band h" id="bkBandH"></div>
-      <div class="bk-bow" id="bkBow">${SCHLEIFE}<div class="bk-zipfel" id="bkZipfel">${ZIPFEL}<i class="bk-ring"></i></div></div>
+      <svg class="bk-schweif" id="bkSchweif" aria-hidden="true"><defs><linearGradient id="bkSat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a0f24"/><stop offset=".5" stop-color="#cf2c48"/><stop offset="1" stop-color="#8a0f24"/></linearGradient></defs>
+        <path class="b" stroke="#9e1229" fill="none" stroke-linecap="butt"/><path class="a" stroke="#b3142f" fill="none" stroke-linecap="butt"/><path class="ah" stroke="#ef6a80" stroke-opacity=".55" fill="none" stroke-linecap="round"/></svg>
+      <div class="bk-bow" id="bkBow">${SCHLEIFE}</div>
+      <div class="bk-griff" id="bkZipfel"><i class="bk-ring"></i></div>
       <div class="bk-anh" id="bkAnh"><span>23</span></div>
     </div>
   </div>
@@ -1317,49 +1337,75 @@ async function tuerZu(){
 async function tuerchen(){
   const s=szene(false);const {ov,staub,$,hint,geste}=s;
   await intro(s);
-  const weg=()=>$("bkStage").offsetWidth*.42;
-  /* 1) Schleife aufziehen – folgt dem Finger */
-  hint("Zieh am Schleifenband nach unten");geste("zieh");
-  const z=$("bkZipfel"),bow=$("bkBow");let y0=null,dy=0,fertig=false,tick=0;
-  const setze=p=>{bow.style.setProperty("--p",p);z.style.transform=`translateY(${p*weg()}px)`};
-  const loslassen=async()=>{if(fertig||y0===null)return;const p=dy/weg();y0=null;dy=0;
-    if(p>.45){fertig=true;await schleifeAuf()}else{const von=z.style.transform;setze(0);z.animate([{transform:von},{transform:"none"}],{duration:420,easing:"cubic-bezier(.3,1.7,.5,1)"});geste("zieh")}};
-  z.addEventListener("pointerdown",e=>{if(fertig)return;e.stopPropagation();y0=e.clientY;dy=0;tick=0;geste("");z.setPointerCapture(e.pointerId)});
-  z.addEventListener("pointermove",e=>{if(y0===null||fertig)return;dy=Math.max(0,e.clientY-y0);const p=Math.min(1,dy/weg());setze(p);
-    const t=Math.floor(p*4);if(t>tick){tick=t;brumm(8)}if(p>=1)loslassen()});
-  z.addEventListener("pointerup",loslassen);z.addEventListener("pointercancel",loslassen);
-  $("bkPaket").addEventListener("click",e=>{if(!fertig&&!e.target.closest("#bkZipfel")){fertig=true;schleifeAuf()}});
-  async function schleifeAuf(){
-    brumm([18,30,40]);hint("",false);geste("");
-    anim(z,[{transform:z.style.transform||"none",opacity:1},{transform:"translateY(70vh) rotate(25deg)",opacity:0}],{duration:900,easing:"cubic-bezier(.45,0,.85,.4)"});
-    anim(bow.querySelector(".bk-loop.l"),[{transform:"none"},{transform:"translate(-14px,4px) rotate(-14deg) scale(1.08)",offset:.3},{transform:"translate(-40px,10px) rotate(-60deg) scale(.15)",opacity:0}],{duration:700});
-    anim(bow.querySelector(".bk-loop.r"),[{transform:"none"},{transform:"translate(14px,4px) rotate(14deg) scale(1.08)",offset:.3},{transform:"translate(40px,10px) rotate(60deg) scale(.15)",opacity:0}],{duration:700});
-    anim(bow,[{opacity:1},{opacity:0}],{duration:450,delay:350});
-    await warte(260);
-    anim($("bkBandV"),[{transform:"none"},{transform:"translateY(115%)"}],{duration:900,easing:"cubic-bezier(.6,0,.3,1)"});
-    anim($("bkBandH"),[{transform:"none"},{transform:"translateX(115%)"}],{duration:900,delay:120,easing:"cubic-bezier(.6,0,.3,1)"});
-    anim($("bkAnh"),[{transform:"rotate(-8deg)",opacity:1},{transform:"rotate(-18deg)",offset:.2},{transform:"translate(-20px,70vh) rotate(-80deg)",opacity:.9}],{duration:1300,delay:120,easing:"cubic-bezier(.55,0,.9,.45)"});
-    await warte(1050);
-    papierPhase();
-  }
-  /* 2) Papier aufreißen – folgt dem Finger */
+  const weg=()=>$("bkStage").offsetWidth*.5;
+  const tween=(a,b,ms,ease,fn)=>new Promise(ok=>{if(ruhig){fn(b);return ok()}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);fn(a+(b-a)*ease(k));k<1?requestAnimationFrame(f):ok()})(t0)});
+  const eOut=k=>1-Math.pow(1-k,3),eIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,eSpring=k=>1-Math.cos(k*Math.PI*2.5)*Math.exp(-k*5);
+  const pk=$("bkPaket"),bow=$("bkBow"),griff=$("bkZipfel"),schw=$("bkSchweif"),bandV=$("bkBandV"),bandH=$("bkBandH");
+  /* --- Geometrie des Bandes --- */
+  const geo=()=>{const w=pk.offsetWidth,h=pk.offsetHeight,b=$("bkStage").offsetWidth*.11;return {w,h,b,kx:w/2,ky:h*.36,rx:w/2+b*.55,ry:h*.36+h*.3}};
+  const pfad=(x1,y1,x2,y2,bieg)=>`M${x1} ${y1} C ${x1+bieg} ${y1+(y2-y1)*.45}, ${x2-bieg} ${y2-(y2-y1)*.35}, ${x2} ${y2}`;
+  function schweif(fx,fy){const g=geo();const A=pfad(g.kx,g.ky,fx,fy,g.b*.6),B=pfad(g.kx,g.ky,g.kx-g.b*.7,g.ky+g.h*.2,-g.b*.4);
+    schw.querySelector(".a").setAttribute("d",A);schw.querySelector(".ah").setAttribute("d",A);schw.querySelector(".b").setAttribute("d",B);
+    schw.querySelectorAll(".a,.b").forEach(p=>p.setAttribute("stroke-width",g.b*.78));schw.querySelector(".ah").setAttribute("stroke-width",g.b*.16);
+    griff.style.left=fx+"px";griff.style.top=fy+"px"}
+  function setP(p){bow.style.setProperty("--p",p);bow.style.opacity=1-Math.max(0,(p-.7)/.3);
+    bandH.style.clipPath=`inset(0 ${p*50}% 0 ${p*50}%)`;bandV.style.clipPath=`inset(${p*36}% 0 ${p*64}% 0)`;
+    schw.querySelector(".b").style.opacity=1-p;$("bkAnh").style.opacity=1-Math.max(0,(p-.5)*2)}
+  const ruhePunkt=()=>{const g=geo();return [g.rx,g.ry]};
+  schweif(...ruhePunkt());addEventListener("resize",()=>{if(!pk.dataset.p)schweif(...ruhePunkt())});
+  const gesteBei=(x,y)=>{const ge=$("bkGeste"),sr=$("bkStage").getBoundingClientRect(),pr=pk.getBoundingClientRect();ge.style.left=(pr.left-sr.left+x)+"px";ge.style.top=(pr.top-sr.top+y)+"px"};
+  /* 1) Schleife aufziehen */
+  hint("Zieh das Band nach unten");gesteBei(...ruhePunkt());geste("zieh");
+  let y0=null,x0=null,fertig=false,tick=0,lastP=0;
+  const ziehen=(cx,cy)=>{const g=geo(),r=pk.getBoundingClientRect();const[rx,ry]=ruhePunkt();
+    const fx=Math.max(8,Math.min(g.w-8,rx+(cx-x0)*.8)),fy=Math.max(ry,ry+(cy-y0));const p=Math.min(1,Math.max(0,(cy-y0)/weg()));lastP=p;
+    schweif(fx,fy);setP(p);const t=Math.floor(p*6);if(t>tick){tick=t;brumm(7)}};
+  async function aufziehen(vonP,fx,fy){if(fertig&&vonP===0)return;fertig=true;geste("");hint("",false);
+    const g=geo(),[rx,ry]=ruhePunkt();const sx=fx??rx,sy=fy??ry,zy=Math.max(sy,ry+g.h*.42);
+    await tween(vonP,1,vonP?300:1000,vonP?eOut:eIO,p=>{const k=vonP<1?(p-vonP)/(1-vonP):1;setP(p);schweif(sx,sy+(zy-sy)*k)});
+    brumm([12,40,30]);
+    anim($("bkAnh"),[{transform:"rotate(-8deg)",opacity:1},{transform:"translate(0,60vh) rotate(-70deg)",opacity:1}],{duration:950,easing:"cubic-bezier(.55,0,.9,.45)"});
+    await tween(0,1,620,k=>k*k,k=>{schweif(sx+k*g.b*.8,zy+k*g.h*1.4);schw.style.opacity=1-k;bow.style.opacity=0});
+    schw.style.display="none";griff.style.display="none";bow.style.display="none";
+    pk.dataset.p="1";await warte(200);papierPhase()}
+  griff.addEventListener("pointerdown",e=>{if(fertig)return;e.stopPropagation();y0=e.clientY;x0=e.clientX;tick=0;geste("");griff.setPointerCapture(e.pointerId)});
+  griff.addEventListener("pointermove",e=>{if(y0===null||fertig)return;ziehen(e.clientX,e.clientY);if(lastP>=1&&!fertig){y0=null;const l=griff.style;aufziehen(1,parseFloat(l.left),parseFloat(l.top))}});
+  const los=async()=>{if(y0===null||fertig)return;y0=null;
+    if(lastP>.4){y0=null;aufziehen(lastP,parseFloat(griff.style.left),parseFloat(griff.style.top));return}
+    const fx=parseFloat(griff.style.left),fy=parseFloat(griff.style.top),[rx,ry]=ruhePunkt(),p0=lastP;
+    await tween(0,1,520,eSpring,k=>{schweif(fx+(rx-fx)*k,fy+(ry-fy)*k);setP(Math.max(0,p0*(1-k)))});lastP=0;geste("zieh")};
+  griff.addEventListener("pointerup",los);griff.addEventListener("pointercancel",los);
+  pk.addEventListener("click",e=>{if(!fertig&&!e.target.closest("#bkZipfel"))aufziehen(0)});
+  /* 2) Papier aufreißen – Riss läuft dem Finger nach */
+  const J=[];for(let y=0;y<=130.01;y+=2.6)J.push([y,y===0?0:(Math.random()-.5)*(2.2+Math.random()*1.6)]);
+  const PL=$("bkPL"),PR=$("bkPR");
+  function riss(t){const yt=t*130,G=15;const L=[],Rr=[];
+    for(const [y,j] of J){const o=y<=yt&&yt>0?G*Math.pow(1-y/yt,1.15)*Math.min(1,t*1.6):0;L.push([50+j-o+.45,y]);Rr.push([50+j+o-.45,y])}
+    const pl=L.map(p=>p[0].toFixed(2)+" "+p[1]).join(" L"),pr=Rr.map(p=>p[0].toFixed(2)+" "+p[1]).join(" L");
+    PL.querySelectorAll(".f").forEach(p=>p.setAttribute("d",`M0 0 L${pl} L0 130Z`));PR.querySelectorAll(".f").forEach(p=>p.setAttribute("d",`M100 0 L${pr} L100 130Z`));
+    const sicht=a=>a.filter(p=>p[1]<=yt+.01).map(p=>p.join(",")).join(" ");
+    PL.querySelector(".rand").setAttribute("points",sicht(L.map(p=>[p[0]+.35,p[1]])));PR.querySelector(".rand").setAttribute("points",sicht(Rr.map(p=>[p[0]-.35,p[1]])));
+    PL.setAttribute("transform",`rotate(${-t*2.2} 0 130)`);PR.setAttribute("transform",`rotate(${t*2.2} 100 130)`)}
+  riss(0);
   function papierPhase(){
-    hint("Mit dem Finger auseinanderziehen");geste("wisch");
-    const pk=$("bkPaket"),L=pk.querySelector(".bk-papier.l"),R=pk.querySelector(".bk-papier.r");let x0=null,dx=0,auf=false,tick=0;
-    const setze=d=>{const a=Math.min(Math.abs(d),160);L.style.transform=`translateX(${-a*.5}px) rotate(${-a*.03}deg)`;R.style.transform=`translateX(${a*.5}px) rotate(${a*.03}deg)`;pk.style.setProperty("--riss",Math.min(1,a/90))};
-    const reissen=async()=>{if(auf)return;auf=true;x0=null;hint("",false);geste("");brumm([30,25,60]);
-      const r=pk.getBoundingClientRect();for(let i=0;i<7;i++)staub.funken(r.left+r.width/2,r.top+r.height*(.08+i*.14),9,["#c9a27a","#b58b60","#e8cfae","#fff7ea"],true);
-      anim(L,[{transform:L.style.transform||"none"},{transform:"translate(-115vw,80px) rotate(-26deg)"}],{duration:1000,easing:"cubic-bezier(.3,.6,.2,1)"});
-      anim(R,[{transform:R.style.transform||"none"},{transform:"translate(115vw,110px) rotate(24deg)"}],{duration:1000,easing:"cubic-bezier(.3,.6,.2,1)"});
-      pk.style.setProperty("--riss",0);ov.classList.add("buch-da");pk.style.pointerEvents="none";
-      await warte(1100);buchPhase()};
-    const los=()=>{if(x0===null||auf)return;x0=null;if(Math.abs(dx)>80)return reissen();
-      if(Math.abs(dx)<6)return reissen();
-      const l=L.style.transform,r=R.style.transform;setze(0);
-      L.animate([{transform:l},{transform:"none"}],{duration:380,easing:"cubic-bezier(.3,1.6,.5,1)"});R.animate([{transform:r},{transform:"none"}],{duration:380,easing:"cubic-bezier(.3,1.6,.5,1)"});geste("wisch")};
-    pk.addEventListener("pointerdown",e=>{if(auf)return;x0=e.clientX;dx=0;tick=0;geste("");try{pk.setPointerCapture(e.pointerId)}catch(_){}});
-    pk.addEventListener("pointermove",e=>{if(x0===null||auf)return;dx=e.clientX-x0;setze(dx);const t=Math.floor(Math.abs(dx)/30);if(t>tick){tick=t;brumm(6)}if(Math.abs(dx)>150)reissen()});
-    pk.addEventListener("pointerup",los);pk.addEventListener("pointercancel",los);
+    hint("Von oben nach unten aufreißen");gesteBei(pk.offsetWidth/2,pk.offsetHeight*.08);geste("reiss");
+    let y1=null,x1=null,t=0,auf=false,tk=0;
+    const weg2=()=>pk.offsetHeight*.7;
+    async function reissen(von){if(auf)return;auf=true;geste("");hint("",false);
+      await tween(von,1,von>0?220:800,von>0?eOut:eIO,v=>{t=v;riss(v);const s=Math.floor(v*10);if(s>tk){tk=s;brumm(6)}});
+      brumm([25,20,70]);
+      const r=pk.getBoundingClientRect();for(let i=0;i<9;i++)staub.funken(r.left+r.width/2,r.top+r.height*(i/8),8,["#d8b48a","#c49a6c","#f1dcc0","#fffaf2"],true);
+      $("bkStage").animate([{transform:"translate(0,0)"},{transform:"translate(-3px,2px)"},{transform:"translate(3px,-1px)"},{transform:"translate(-1px,1px)"},{transform:"none"}],{duration:280});
+      ov.classList.add("buch-da");pk.style.pointerEvents="none";
+      anim(PL,[{transform:"none",opacity:1},{transform:"translate(-6%,1%) rotate(-4deg)",offset:.15},{transform:"translate(-140%,25%) rotate(-38deg)",opacity:1}],{duration:1150,easing:"cubic-bezier(.45,0,.2,1)"});
+      anim(PR,[{transform:"none",opacity:1},{transform:"translate(6%,1%) rotate(4deg)",offset:.15},{transform:"translate(140%,30%) rotate(36deg)",opacity:1}],{duration:1150,easing:"cubic-bezier(.45,0,.2,1)"});
+      await warte(1250);buchPhase()}
+    pk.style.pointerEvents="auto";
+    pk.onpointerdown=e=>{if(auf)return;y1=e.clientY;x1=e.clientX;tk=Math.floor(t*10);geste("");try{pk.setPointerCapture(e.pointerId)}catch(_){}};
+    pk.onpointermove=e=>{if(y1===null||auf)return;t=Math.max(0,Math.min(1,(e.clientY-y1)/weg2()));riss(t);const s=Math.floor(t*10);if(s>tk){tk=s;brumm(6)}if(t>=1)reissen(1)};
+    const ende=async e=>{if(y1===null||auf)return;const tap=Math.abs(e.clientY-y1)<6&&Math.abs(e.clientX-x1)<6;y1=null;
+      if(tap||t>.42)return reissen(tap?0:t);const t0=t;await tween(t0,0,480,eSpring,v=>{t=Math.max(0,v);riss(t)});geste("reiss")};
+    pk.onpointerup=ende;pk.onpointercancel=ende;
   }
   /* 3) Buch aufschlagen */
   function buchPhase(){
