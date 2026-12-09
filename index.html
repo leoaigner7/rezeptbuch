@@ -225,6 +225,9 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 .kf{position:absolute;left:50%;top:50%;width:10px;height:14px;border-radius:2px;animation:fliegen 1.8s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes fliegen{0%{transform:translate(0,0) rotate(0)}70%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 380px)) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.gbox,.ghint{animation:none}}
+.wachbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:14px;border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;margin:0 0 14px;cursor:pointer;opacity:.6}
+.wachbtn[aria-pressed="true"]{opacity:1;border-color:var(--sun,#ffc93c);background:#fff6d6}.wachbtn[aria-pressed="false"] span::after{content:" (aus)"}
+.sec.abt{margin-top:18px}.linkbtn{border:0;background:none;color:var(--acc);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
 </style>
 </head>
 <body data-buch="backen">
@@ -540,15 +543,18 @@ function rezept(r){
   <div class="hero"><div><h2>${esc(r.titel)}</h2>${varianten(r).length>1?`<div class="vars" id="vars"><span>Variante:</span>${varianten(r).map((v,i)=>`<button data-v="${esc(v.id)}" aria-pressed="${v.id===r.id}">${esc(v.variante||"Variante "+(i+1))}</button>`).join("")}</div>`:""}<p class="lead">${esc(r.kurz)}</p><div class="meta">${r.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
   <div class="controls"><span style="font-weight:800">Menge</span><div class="seg" id="seg">${[.5,1,1.5,2].map(f=>`<button data-f="${f}" aria-pressed="${f===faktor}">${String(f).replace(".",",")}×</button>`).join("")}</div>
   <button class="fav" id="fav" aria-pressed="${isFav}">${isFav?"♥ Lieblingsrezept":"♡ Als Liebling merken"}</button>${r._db?`<button class="fav" id="edit">✎ Bearbeiten</button>`:""}</div>
+  <button class="wachbtn" id="aWach" aria-pressed="${rezeptWach}" ${"wakeLock" in navigator?"":"hidden"}>☀️ <span>Bildschirm bleibt an</span></button>
   <div class="acts"><button class="btn" id="aCook">${ico("play")} Kochmodus</button><button class="btn soft" id="aCart">${ico("cart")} Einkaufsliste</button><button class="btn soft" id="aPlan">${ico("cal")} Einplanen</button><button class="btn soft" id="aMagic">${ico("magic")} Umbauen</button><button class="btn soft" id="aShare">📤 Teilen</button><button class="btn ghost del" id="aDel">${ico("x")} Löschen</button></div><p class="msg" id="aMsg" role="status"></p></div>
   <div class="art">${bild(r)}</div></div>
   <div class="cols"><aside class="ing"><h3>Zutaten</h3>${r.gruppen.map((g,gi)=>`<h4>${esc(g.n)}</h4><ul>${g.z.map((z,zi)=>`<li><label><input type="checkbox" data-hk="${gi}-${zi}"${hak(r.id).has(gi+"-"+zi)?" checked":""}><span><span class="q">${esc(fmt(z[0],z[1]))}</span> ${esc(z[2])}</span></label></li>`).join("")}</ul>`).join("")}
   <p class="hint">Antippen zum Abhaken.</p></aside>
-  <section class="steps"><h3>Zubereitung</h3><ol class="st">${r.schritte.map(s=>`${s.s?`</ol><div class="sec">${esc(s.s)}</div><ol class="st" style="counter-reset:none">`:""}<li><div><p>${esc(s.t)}</p>${s.tm?`<div class="tm">${s.tm.map(x=>tmChip(x,r.titel)).join("")}</div>`:""}${s.u?`<div class="uses">${s.u.map(z=>esc(fmt(z[0],z[1])+" "+z[2])).join(" · ")}</div>`:""}</div></li>`).join("")}</ol>
+  <section class="steps"><h3>Zubereitung</h3><ol class="st">${r.schritte.map(s=>`${s.s?`</ol><div class="sec">${esc(s.s)}</div><ol class="st" style="counter-reset:none">`:""}<li><div><p>${esc(s.t)}</p>${tmListe(s).length?`<div class="tm">${tmListe(s).map(x=>tmChip(x,r.titel)).join("")}</div>`:""}${s.u?`<div class="uses">${s.u.map(z=>esc(fmt(z[0],z[1])+" "+z[2])).join(" · ")}</div>`:""}</div></li>`).join("")}</ol>
   ${r.tipp?`<div class="tip"><b>Tipp:</b> ${esc(r.tipp)}</div>`:""}
   ${r.orig?`<div class="orig"><div class="sec">Das Original</div>${r.orig.map(src=>`<img src="${esc(src)}" alt="Handgeschriebenes Originalrezept: ${esc(r.titel)}" loading="lazy">`).join("")}</div>`:""}</section></div>`;
   document.getElementById("zur").onclick=()=>go(r.buch);
   const vs=document.getElementById("vars");if(vs)vs.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.v===r.id)return;history.replaceState(null,"","#"+b.dataset.v);route()};
+  imRezept=true;wachHalten(rezeptWach);
+  const wb=document.getElementById("aWach");wb.onclick=()=>{rezeptWach=!rezeptWach;try{localStorage.setItem("rb-wach",rezeptWach?"1":"0")}catch(e){}wb.setAttribute("aria-pressed",rezeptWach);wachHalten(rezeptWach)};
   view.querySelectorAll("[data-hk]").forEach(c=>c.onchange=()=>{c.checked?hak(r.id).add(c.dataset.hk):hak(r.id).delete(c.dataset.hk)});
   document.getElementById("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;faktor=+b.dataset.f;rezept(r)};
   document.getElementById("fav").onclick=()=>{favs=isFav?favs.filter(x=>x!==r.id):favs.concat(r.id);saveFavs();rezept(r)};
@@ -610,15 +616,33 @@ function norm(d,id){
 }
 const status=document.getElementById("status");
 function zeige(msg,warn){status.textContent=msg;status.className="status"+(warn?" warn":"");status.hidden=!msg}
+function ausstehend(){try{return JSON.parse(localStorage.getItem("rb-ausstehend")||"[]")}catch(e){return []}}
+let hochladen=false;
+async function nachreichen(){if(!cfg||hochladen)return;hochladen=true;
+  try{let q=ausstehend();
+    while(q.length){const x=q[0];const d=x.d;
+      if(x.foto){const b=await (await fetch(x.foto)).blob();d.foto=await fotoHoch(b)}
+      if(x.db)await sb("/rest/v1/recipes?id=eq."+encodeURIComponent(x.db),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:d})});
+      else await sb("/rest/v1/recipes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:d})});
+      q.shift();localStorage.setItem("rb-ausstehend",JSON.stringify(q))}
+    for(const k of offenListe()){await sb("/rest/v1/settings",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{key:k,value:JSON.stringify(geteilt[k])}])});offenWeg(k)}
+  }catch(e){}finally{hochladen=false}}
+let letzterStand="";
 async function laden(){
   if(!cfg)return;
+  if(navigator.onLine&&(ausstehend().length||offenListe().length))await nachreichen();
   try{
     try{const s=await sb("/rest/v1/settings?select=key,value");geteiltAusDb(s);const k=(s||[]).find(x=>x.key==="anthropic_key");const m=(s||[]).find(x=>x.key==="model");if(k&&k.value){aiKey=k.value}if(m&&m.value){aiModel=m.value}saveCfg()}catch(e){}
     const rows=await sb("/rest/v1/recipes?select=id,data&order=created_at.asc");
     try{localStorage.setItem("rb-cache",JSON.stringify(rows))}catch(e){}
     if(navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>rows.forEach(r=>{const d=r.data||{};[d.foto,...(Array.isArray(d.orig)?d.orig:[])].filter(Boolean).forEach(u=>fetch(u,{mode:"no-cors"}).catch(()=>{}))}),4000);
-    dbR=rows.map(r=>norm(r.data||{},r.id));aufbauen();
-    zeige("");zaehlen();const hh=location.hash.slice(1);if(!(hh==="neu"||hh==="einstellungen"||hh==="kuehlschrank"||hh.startsWith("bearbeiten-")))route(true);
+    const stand=JSON.stringify(rows)+JSON.stringify(geteilt);const neuerStand=stand!==letzterStand;letzterStand=stand;
+    dbR=rows.map(r=>norm(r.data||{},r.id));
+    ausstehend().forEach(x=>{if(!x.db){const n=Object.assign(norm(x.d,x.tmp),{_offen:true});if(x.foto)n.foto=x.foto;dbR.push(n)}});
+    aufbauen();
+    if(!ausstehend().length&&!offenListe().length)zeige("");zaehlen();const hh=location.hash.slice(1);
+    const beschaeftigt=document.querySelector(".cook,.gift,.timer-panel")||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    if(neuerStand&&!beschaeftigt&&!(hh==="neu"||hh==="einstellungen"||hh==="kuehlschrank"||hh.startsWith("bearbeiten-")))route(true);
   }catch(e){zeige(dbR.length?"Offline – du siehst die zuletzt gespeicherten Rezepte. Ändern geht erst wieder mit Internet.":"Rezepte konnten nicht geladen werden – Internet oder Einstellungen prüfen.",true)}
 }
 try{const c=JSON.parse(localStorage.getItem("rb-cache")||"null");if(cfg&&Array.isArray(c)){dbR=c.map(r=>norm(r.data||{},r.id))}}catch(e){}
@@ -833,6 +857,10 @@ function editor(r){
       $("kiGo").disabled=false;$("kiGo").textContent="Rezept auslesen";
     };
   }
+  const eKey="rb-entwurf-"+(r?r.id:"neu"),FELDER=["fTitel","fKurz","fTags","fZut","fSchr","fTipp","fKat"];
+  try{const alt=JSON.parse(localStorage.getItem(eKey)||"null");if(alt&&FELDER.some(f=>alt[f]&&$(f)&&alt[f]!==$(f).value)){FELDER.forEach(f=>{if($(f)&&alt[f]!=null)$(f).value=alt[f]});$("fMsg").innerHTML=`Dein nicht gespeicherter Entwurf ist wieder da. <button type="button" class="linkbtn" id="fVerwerfen">Verwerfen</button>`;
+    $("fVerwerfen").onclick=()=>{localStorage.removeItem(eKey);editor(r)}}}catch(e){}
+  $("fr").addEventListener("input",()=>{const o={};FELDER.forEach(f=>{if($(f))o[f]=$(f).value});try{localStorage.setItem(eKey,JSON.stringify(o))}catch(e){}});
   $("fr").onsubmit=async ev=>{ev.preventDefault();
     const d={buch,titel:$("fTitel").value.trim(),kurz:$("fKurz").value.trim(),tags:$("fTags").value.split(",").map(s=>s.trim()).filter(Boolean),
       gruppen:parseZutaten($("fZut").value),schritte:parseSchritte($("fSchr").value),tipp:$("fTipp").value.trim(),foto:fotoWeg?"":(e.foto||"")};
@@ -849,9 +877,16 @@ function editor(r){
       let id;
       if(r){await sb("/rest/v1/recipes?id=eq."+encodeURIComponent(r._db),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:d})});id=r._db}
       else{const rows=await sb("/rest/v1/recipes",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({data:d})});id=rows[0].id}
-      const n=norm(d,id);const i=R.findIndex(x=>x.id===n.id);if(i>=0)R[i]=n;else R.push(n);zaehlen();
+      entwurfWeg(r);const n=norm(d,id);const i=R.findIndex(x=>x.id===n.id);if(i>=0)R[i]=n;else R.push(n);zaehlen();
       history.replaceState(null,"","#"+n.id);route();
-    }catch(err){$("fMsg").textContent=err.message;$("fSave").disabled=false}
+    }catch(err){
+      if(!navigator.onLine||err instanceof TypeError){
+        const q=ausstehend();const fotoDaten=neuFoto?await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(neuFoto)}):null;
+        const tmp="tmp-"+uid();q.push({db:r?r._db:null,tmp,d,foto:fotoDaten});try{localStorage.setItem("rb-ausstehend",JSON.stringify(q))}catch(e){$("fMsg").textContent="Kein Internet und zu wenig Speicher – bitte später nochmal speichern.";$("fSave").disabled=false;return}
+        entwurfWeg(r);const n=Object.assign(norm(d,r?r._db:tmp),{_offen:true});if(fotoDaten)n.foto=fotoDaten;const i=R.findIndex(x=>x.id===n.id);if(i>=0)R[i]=n;else R.push(n);zaehlen();
+        zeige("Kein Internet – das Rezept ist auf dem Handy gespeichert und wird automatisch hochgeladen, sobald wieder Internet da ist.",true);
+        history.replaceState(null,"","#"+n.id);route();return}
+      $("fMsg").textContent=err.message;$("fSave").disabled=false}
   };
   if(r){let sicher=false;$("fDel").onclick=async()=>{
     if(!sicher){sicher=true;$("fDel").textContent="Wirklich löschen?";return}
@@ -859,6 +894,7 @@ function editor(r){
   }}
 }
 
+function entwurfWeg(r){try{localStorage.removeItem("rb-entwurf-"+(r?r.id:"neu"))}catch(e){}}
 /* ---------- Einstellungen ---------- */
 function einstellungen(hinweis){
   view.innerHTML=`<button class="back" id="zur">← zurück</button>
@@ -948,8 +984,11 @@ function geteiltAusDb(rows){(rows||[]).forEach(r=>{if(r.key==="einkauf"||r.key==
 async function aendere(key,fn){
   if(cfg){try{const rows=await sb("/rest/v1/settings?select=key,value&key=eq."+key);if(rows&&rows[0]){try{const v=JSON.parse(rows[0].value);if(v!=null)geteilt[key]=v}catch(e){}}}catch(e){}}
   fn(geteilt[key]);merkeGeteilt();badge();
-  if(cfg){try{await sb("/rest/v1/settings",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{key,value:JSON.stringify(geteilt[key])}])})}catch(e){zeige("Änderung konnte nicht gespeichert werden – Internet prüfen.",true)}}
+  if(cfg){try{await sb("/rest/v1/settings",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{key,value:JSON.stringify(geteilt[key])}])});offenWeg(key)}catch(e){offenDazu(key);zeige("Offline gespeichert – wird hochgeladen, sobald wieder Internet da ist.",true);return;zeige("Änderung konnte nicht gespeichert werden – Internet prüfen.",true)}}
 }
+function offenListe(){try{return JSON.parse(localStorage.getItem("rb-offen")||"[]")}catch(e){return []}}
+function offenDazu(k){const l=offenListe();if(!l.includes(k))l.push(k);try{localStorage.setItem("rb-offen",JSON.stringify(l))}catch(e){}}
+function offenWeg(k){try{localStorage.setItem("rb-offen",JSON.stringify(offenListe().filter(x=>x!==k)))}catch(e){}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function badge(){const n=geteilt.einkauf.filter(x=>!x.ok).length;const b=document.getElementById("nEinkauf");if(b){b.textContent=n||"";b.hidden=!n}}
 
@@ -963,13 +1002,22 @@ async function aufListe(r,f){
 }
 const mengeTxt=x=>x.m!=null?fmtRoh(x.m,x.e):"";
 function fmtRoh(m,e){const alt=faktor;faktor=1;const s=fmt(m,e);faktor=alt;return s}
+const ABTEIL=[["🥦 Obst & Gemüse",/apfel|äpfel|banane|zitrone|orange|beere|kirsch|zwetschg|pflaume|birne|traube|obst|kartoffel|zwiebel|knoblauch|tomate|paprika|zucchini|karotte|möhre|gurke|salat|spinat|lauch|porree|sellerie|pilz|champignon|brokkoli|blumenkohl|kohl|aubergine|kürbis|ingwer|petersilie|basilikum|schnittlauch|dill|kräuter|rosmarin|thymian|frühlingszwiebel|avocado|mais|erbse|bohne|rhabarber|mango|ananas|kiwi|limette/i],
+["🧀 Kühlregal",/milch|sahne|butter|käse|joghurt|quark|schmand|crème|creme|frischkäse|mascarpone|mozzarella|parmesan|feta|\bei\b|eier|eigelb|eiweiß|margarine|rama|hefe|schlagsahne|tortelloni|tortellini|blätterteig/i],
+["🥩 Fleisch & Wurst",/fleisch|hack|hähnchen|huhn|pute|schwein|rind|speck|schinken|wurst|wiener|salami|lachs|fisch|gulasch|like chicken/i],
+["🧊 Tiefkühl",/tiefkühl|tk[- ]|gefroren|\beis\b/i],
+["🥫 Nudeln, Reis & Konserven",/nudel|spaghetti|penne|pasta|bandnudel|\breis|dose|passiert|tomatenmark|mais|brühe|fond|linsen|kichererbse|sauerkirschen|pfirsich|fix\b|knorr/i],
+["🧁 Backzutaten",/mehl|zucker|backpulver|natron|vanill|kakao|schoko|kuvertüre|streusel|mandel|nuss|nüsse|haselnuss|walnuss|rosine|puderzucker|gelatine|tortenguss|puddingpulver|speisestärke|stärke|biskuit|löffelbiskuit|kokos|semmelbrösel|paniermehl|marzipan|honig|sirup|zimt|grieß|marmelade|konfitüre|fett|biskin/i],
+["🧂 Gewürze & Öl",/salz|pfeffer|gewürz|paprikapulver|curry|oregano|muskat|chili|öl\b|olivenöl|essig|balsamico|senf|ketchup|sojasoße|sojasauce|würze|lorbeer|kümmel/i],
+["🍷 Getränke",/wein|\brum\b|likör|saft|mineralwasser|kaffee|espresso|bier|amaretto/i]];
+const PRUEF=[4,2,3,6,5,0,1,7];const abteil=n=>{for(const i of PRUEF){const [k,re]=ABTEIL[i];if(re.test(n))return k}return "🛒 Sonstiges"};
 function einkauf(){
   setTab(document.body.dataset.buch||"backen");
   const L=geteilt.einkauf,offen=L.filter(x=>!x.ok),fertig=L.filter(x=>x.ok);
   const zeile=x=>`<li class="${x.ok?"ok":""}"><label><input type="checkbox" data-id="${esc(x.id)}" ${x.ok?"checked":""}><span><b>${esc(mengeTxt(x))}</b> ${esc(x.n)}${x.von?`<small>${esc(x.von)}</small>`:""}</span></label><button class="mini" data-del="${esc(x.id)}" aria-label="Entfernen">${ico("x")}</button></li>`;
   view.innerHTML=`<div class="lh"><h2>Einkaufsliste</h2><span>${offen.length} offen</span></div>
   <form class="addrow" id="eAdd"><input id="eTxt" placeholder="z. B. 2 Zitronen" aria-label="Eintrag hinzufügen"><button class="btn">Hinzufügen</button></form>
-  ${L.length?`<ul class="list">${offen.map(zeile).join("")}</ul>${fertig.length?`<div class="sec">Im Wagen</div><ul class="list">${fertig.map(zeile).join("")}</ul>`:""}
+  ${L.length?`${ABTEIL.map(a=>a[0]).concat("🛒 Sonstiges").map(k=>{const xs=offen.filter(x=>abteil(x.n)===k);return xs.length?`<div class="sec abt">${k}</div><ul class="list">${xs.map(zeile).join("")}</ul>`:""}).join("")}${fertig.length?`<div class="sec">Im Wagen</div><ul class="list">${fertig.map(zeile).join("")}</ul>`:""}
   <div class="actions" style="margin-top:20px">${fertig.length?`<button class="btn soft" id="eDone">Erledigte entfernen</button>`:""}<button class="btn ghost" id="eAll">Alles löschen</button></div>`
   :`<div class="empty"><h3>Die Liste ist leer</h3><p>Im Rezept auf „Einkaufsliste“ tippen oder oben selbst etwas eintragen.</p></div>`}`;
   const $=id=>document.getElementById(id);
@@ -1045,11 +1093,16 @@ function tick(){
 }
 document.getElementById("timer").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;timer=timer.filter(t=>t.id!==b.dataset.t);merkeTimer();tick()});
 setInterval(tick,500);
+function tmListe(s){const tm=s.tm||[];if(tm.some(x=>dauer(x)))return tm;
+  const auto=[...(s.t||"").matchAll(/(\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?)\s*(Minuten|Min\.?|Stunden|Std\.?|Sekunden|Sek\.?)(?![a-zäöü])/gi)]
+    .map(m=>m[1].replace(/\s+/g,"")+" "+(/^st/i.test(m[2])?"Std.":/^se/i.test(m[2])?"Sek.":"Min."));
+  return tm.concat(auto.filter((x,i)=>auto.indexOf(x)===i))}
 function tmChip(x,titel){const s=dauer(x);return s?`<button type="button" class="tchip" data-sek="${s}" data-l="${esc(titel+" · "+x)}">${ico("clock")}${esc(x)}</button>`:`<span>${esc(x)}</span>`}
 document.addEventListener("click",e=>{const c=e.target.closest(".tchip");if(!c)return;e.stopPropagation();starteTimer(c.dataset.l,+c.dataset.sek);c.classList.add("go");setTimeout(()=>c.classList.remove("go"),800)},true);
 
 /* ---------- Kochmodus ---------- */
-let wake=null;
+let wake=null;let rezeptWach=(()=>{try{return localStorage.getItem("rb-wach")!=="0"}catch(e){return true}})();let imRezept=false;
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&imRezept&&rezeptWach)wachHalten(true)});
 async function wachHalten(an){try{if(an){wake=await navigator.wakeLock.request("screen")}else if(wake){await wake.release();wake=null}}catch(e){}}
 function kochmodus(r){
   const st=r.schritte,n=st.length+1;
@@ -1057,7 +1110,7 @@ function kochmodus(r){
   ov.innerHTML=`<div class="cooktop"><b>${esc(r.titel)}</b><span id="cPos"></span><button class="mini light" data-x aria-label="Kochmodus beenden">${ico("x")}</button></div>
   <div class="slides" id="cS"><section class="slide"><div class="sl"><div class="kicker">Zutaten</div>${r.gruppen.map((g,gi)=>`<h4>${esc(g.n)}</h4><ul class="chk">${g.z.map((z,zi)=>`<li data-ck="${gi}-${zi}" class="${hak(r.id).has(gi+"-"+zi)?"ok":""}"><b>${esc(fmt(z[0],z[1]))}</b> ${esc(z[2])}</li>`).join("")}</ul>`).join("")}<p class="hint">Antippen zum Abhaken</p></div></section>
   ${st.map((s,i)=>`<section class="slide"><div class="sl">${s.s?`<div class="kicker">${esc(s.s)}</div>`:`<div class="kicker">Schritt ${i+1} von ${st.length}</div>`}<p class="big">${esc(s.t)}</p>
-    ${s.tm?`<div class="tm">${s.tm.map(x=>tmChip(x,r.titel)).join("")}</div>`:""}${s.u?`<div class="uses">${s.u.map(z=>esc(fmt(z[0],z[1])+" "+z[2])).join(" · ")}</div>`:""}
+    ${tmListe(s).length?`<div class="tm">${tmListe(s).map(x=>tmChip(x,r.titel)).join("")}</div>`:""}${s.u?`<div class="uses">${s.u.map(z=>esc(fmt(z[0],z[1])+" "+z[2])).join(" · ")}</div>`:""}
     ${i===st.length-1?`<p class="fin">Guten Appetit! ♥</p>`:""}</div></section>`).join("")}</div>
   <div class="cookbar"><button class="btn soft" id="cPrev">← Zurück</button><div class="dots">${[...Array(n)].map(()=>"<i></i>").join("")}</div><button class="btn" id="cNext">Weiter →</button></div>`;
   document.body.append(ov);document.body.style.overflow="hidden";document.body.classList.add("cooking");wachHalten(true);
@@ -1068,7 +1121,7 @@ function kochmodus(r){
   S.addEventListener("scroll",()=>requestAnimationFrame(upd));upd();
   const vis=()=>{if(document.visibilityState==="visible")wachHalten(true)};document.addEventListener("visibilitychange",vis);
   const key=e=>{if(e.key==="ArrowRight")gehe(idx()+1);if(e.key==="ArrowLeft")gehe(idx()-1);if(e.key==="Escape")zu()};addEventListener("keydown",key);
-  const zu=()=>{ov.remove();document.body.style.overflow="";document.body.classList.remove("cooking");wachHalten(false);document.removeEventListener("visibilitychange",vis);removeEventListener("keydown",key)};
+  const zu=()=>{ov.remove();document.body.style.overflow="";document.body.classList.remove("cooking");wachHalten(imRezept&&rezeptWach);document.removeEventListener("visibilitychange",vis);removeEventListener("keydown",key)};
   ov.querySelector("[data-x]").onclick=zu;ov.querySelector("#cPrev").onclick=()=>gehe(idx()-1);ov.querySelector("#cNext").onclick=()=>{if(idx()===n-1)zu();else gehe(idx()+1)};
   ov.addEventListener("click",e=>{const li=e.target.closest("[data-ck]");if(!li)return;li.classList.toggle("ok");li.classList.contains("ok")?hak(r.id).add(li.dataset.ck):hak(r.id).delete(li.dataset.ck)});
 }
@@ -1150,6 +1203,7 @@ const tabs=[...document.querySelectorAll(".tab")];
 function setTab(b){tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.b===b));document.body.dataset.buch=b}
 function go(h){if(location.hash==="#"+h)route();else location.hash=h}
 function route(still){
+  if(imRezept){imRezept=false;if(!document.querySelector(".cook"))wachHalten(false)}
   let h=location.hash.slice(1)||"backen";const q=document.getElementById("q").value;
   if(h.startsWith("geschenk=")){try{cfg=JSON.parse(decodeURIComponent(escape(atob(h.slice(9)))));saveCfg();laden()}catch(e){}history.replaceState(null,"","#backen");h="backen";auspacken()}
   if(h.startsWith("verbinden=")){try{cfg=JSON.parse(decodeURIComponent(escape(atob(h.slice(10)))));saveCfg();laden()}catch(e){}history.replaceState(null,"","#backen");h="backen"}
@@ -1159,7 +1213,7 @@ function route(still){
   else if(h==="einkauf")einkauf();
   else if(h==="wochenplan")wochenplan();
   else if(h==="kuehlschrank")kuehlschrank();
-  else if(h.startsWith("bearbeiten-")){const r=R.find(x=>x.id===h.slice(11));if(r&&r._db)editor(r);else go("backen")}
+  else if(h.startsWith("bearbeiten-")){const r=R.find(x=>x.id===h.slice(11));if(r&&r._offen){zeige("Dieses Rezept wird gerade noch hochgeladen – gleich kannst du es bearbeiten.",true);return rezept(r)}if(r&&r._db)editor(r);else go("backen")}
   else{const r=R.find(x=>x.id===h);
     if(r){setTab(r.buch);rezept(r)}else{const b=BUCH[h]?h:(document.body.dataset.buch||"backen");setTab(b);liste(b,q)}}
   if(still!==true)window.scrollTo({top:0});
@@ -1178,6 +1232,8 @@ aufbauen();zaehlen();badge();tick();route();
 laden();
 let zuletzt=Date.now();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-zuletzt>15000){zuletzt=Date.now();laden()}});
+setInterval(()=>{if(document.visibilityState==="visible"&&navigator.onLine&&cfg)laden()},20000);
+addEventListener("online",()=>{zeige("");laden()});addEventListener("offline",()=>zeige("Offline – Rezepte lesen geht weiter, Änderungen werden auf dem Handy gemerkt.",true));
 }
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
