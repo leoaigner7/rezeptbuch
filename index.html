@@ -1364,7 +1364,7 @@ async function tuerchen(){
     const g=geo(),[rx,ry]=ruhePunkt();const sx=fx??rx,sy=fy??ry,zy=Math.max(sy,ry+g.h*.42);
     await tween(vonP,1,vonP?300:1000,vonP?eOut:eIO,p=>{const k=vonP<1?(p-vonP)/(1-vonP):1;setP(p);schweif(sx,sy+(zy-sy)*k)});
     brumm([12,40,30]);
-    anim($("bkAnh"),[{transform:"rotate(-8deg)",opacity:1},{transform:"translate(0,60vh) rotate(-70deg)",opacity:1}],{duration:950,easing:"cubic-bezier(.55,0,.9,.45)"});
+    {const an=$("bkAnh");an.style.animation="none";an.style.opacity=1;anim(an,[{transform:"rotate(-8deg)",opacity:1},{transform:"translate(0,60vh) rotate(-70deg)",opacity:0}],{duration:950,easing:"cubic-bezier(.55,0,.9,.45)"}).then(()=>an.remove())}
     await tween(0,1,620,k=>k*k,k=>{schweif(sx+k*g.b*.8,zy+k*g.h*1.4);schw.style.opacity=1-k;bow.style.opacity=0});
     schw.style.display="none";griff.style.display="none";bow.style.display="none";
     pk.dataset.p="1";await warte(200);papierPhase()}
