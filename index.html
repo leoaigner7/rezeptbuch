@@ -654,7 +654,9 @@ function rezept(r){
 }
 
 /* ---------- Eigene Rezepte: Speicher (Supabase) ---------- */
+const STD_CFG={url:"https://qhhyojtcywwdqomweybv.supabase.co",key:"sb_publishable_J-ie2_3TZThHntcW11fO5w_qF0b5JZf"};
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem("rb-cfg")||"null")}catch(e){}
+if(!cfg||!cfg.url)cfg=STD_CFG;
 let aiKey="";try{aiKey=localStorage.getItem("rb-ai")||""}catch(e){}
 let aiModel="claude-sonnet-5-5";try{aiModel=localStorage.getItem("rb-model")||aiModel}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem("rb-cfg",JSON.stringify(cfg));localStorage.setItem("rb-ai",aiKey);localStorage.setItem("rb-model",aiModel)}catch(e){}};
