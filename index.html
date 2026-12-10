@@ -583,10 +583,10 @@ const view=document.getElementById("view");
 const bild=r=>r.foto?`<img class="foto" src="${esc(r.foto)}" alt="${esc(r.titel)}" loading="lazy">${r.fotoNetz?`<span class="netz">Internet-Bild · wird ersetzt</span>`:""}`:(ART[r.art]||ART[r.buch==="backen"?"kuchen":"topf"]);
 
 /* ---------- Ansichten ---------- */
-const KATS={backen:["Kuchen","Blechkuchen","Torten & Desserts","Kleingebäck","Plätzchen","Teige & Böden"],kochen:["Pasta","Aufläufe","Pizza","Mehlspeisen","Suppen & Eintöpfe","Soßen & Dips","Hauptgerichte"]};
+const KATS={backen:["Kuchen","Blechkuchen","Torten & Desserts","Kleingebäck","Plätzchen","Teige & Böden"],kochen:["Pasta","Aufläufe","Pizza","Mehlspeisen","Suppen & Eintöpfe","Soßen & Dips","Beilagen","Hauptgerichte"]};
 const katVon=r=>KATS[r.buch].includes(r.kat)?r.kat:"Sonstiges";
 let katWahl={backen:"",kochen:""};
-const KICO={"Kuchen":"🍰","Blechkuchen":"🥧","Torten & Desserts":"🎂","Kleingebäck":"🧁","Plätzchen":"🍪","Teige & Böden":"🥣","Pasta":"🍝","Aufläufe":"🧀","Pizza":"🍕","Mehlspeisen":"🥟","Suppen & Eintöpfe":"🍲","Soßen & Dips":"🥫","Hauptgerichte":"🍽️","Sonstiges":"✨"};
+const KICO={"Kuchen":"🍰","Blechkuchen":"🥧","Torten & Desserts":"🎂","Kleingebäck":"🧁","Plätzchen":"🍪","Teige & Böden":"🥣","Pasta":"🍝","Aufläufe":"🧀","Pizza":"🍕","Mehlspeisen":"🥟","Suppen & Eintöpfe":"🍲","Soßen & Dips":"🥫","Beilagen":"🥔","Hauptgerichte":"🍽️","Sonstiges":"✨"};
 const kn=k=>(KICO[k]?KICO[k]+" ":"")+k;
 const varianten=r=>r.gruppe?R.filter(x=>x.gruppe===r.gruppe&&x.buch===r.buch):[r];
 function buendeln(rs){const ges=new Set();return rs.filter(r=>{if(!r.gruppe)return true;const k=r.buch+"|"+r.gruppe;if(ges.has(k))return false;ges.add(k);return true})}

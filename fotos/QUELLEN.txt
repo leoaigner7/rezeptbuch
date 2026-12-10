@@ -18,3 +18,12 @@ fotos/netz-9de13994.jpg  <-  https://commons.wikimedia.org/wiki/File:Lemon_Cake_
 fotos/netz-869c13e6.jpg  <-  https://commons.wikimedia.org/wiki/File:Ragu.jpg
 fotos/netz-a31d6ce7.jpg  <-  https://commons.wikimedia.org/wiki/File:Goulash_soup_2.jpg
 fotos/netz-18ce0912.jpg  <-  https://commons.wikimedia.org/wiki/File:Russischer_zupfkuchen_von_www.alex-backt.de.JPG
+fotos/netz-8358cb1e.jpg  <-  https://commons.wikimedia.org/wiki/File:Eq_it-na_pizza-margherita_sep2005_sml.jpg
+fotos/netz-4f19e836.jpg  <-  https://commons.wikimedia.org/wiki/File:Lemon_posset_with_almond_bread_(295848437).jpg
+fotos/netz-51089d62.jpg  <-  https://commons.wikimedia.org/wiki/File:Homemade_Buchteln_served_with_vanilla_sauce.jpg
+fotos/netz-730f112c.jpg  <-  https://commons.wikimedia.org/wiki/File:1149_-_Hallstatt_-_Bräu_Gasthof_Restaurant_-_Apfelstrudel_mit_Vanillesauce.JPG
+fotos/netz-f0ae0c82.jpg  <-  https://commons.wikimedia.org/wiki/File:Swiss_roll_with_gorgeous_decoration.jpg
+fotos/netz-7a4c9e6b.jpg  <-  https://commons.wikimedia.org/wiki/File:Fresh_strawberry_roll_cake_-_Ikigai_Coffee_2024-03-31.jpg
+fotos/netz-e0f0b3a6.jpg  <-  https://commons.wikimedia.org/wiki/File:20221105_Blumreising_Schweinsbraten_112046.jpg
+fotos/netz-0c398d18.jpg  <-  https://commons.wikimedia.org/wiki/File:Semmelknödel.jpg
+fotos/netz-2edf13b8.jpg  <-  https://commons.wikimedia.org/wiki/File:Kiszona_kapusta.JPG
